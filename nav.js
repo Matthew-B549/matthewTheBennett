@@ -1,6 +1,10 @@
 class SiteNav extends HTMLElement {
   connectedCallback() {
-    const current = window.location.pathname.split('/').pop() || 'index.html';
+    const normalize = (path) =>
+      path.replace(/\/$/, '').split('/').pop().replace(/\.html$/i, '').toLowerCase() || 'index';
+
+    const current = normalize(window.location.pathname);
+
     const links = [
       { href: 'index.html', label: 'Home' },
       { href: 'aboutMe.html', label: 'About Me' },
@@ -9,7 +13,7 @@ class SiteNav extends HTMLElement {
     ];
 
     const linkHTML = links.map(({ href, label }) => {
-      const isActive = current === href;
+      const isActive = current === normalize(href);
       return `<a href="${href}" style="
         color: ${isActive ? '#4da6ff' : 'white'};
         font-weight: ${isActive ? 'bold' : 'normal'};
