@@ -10,6 +10,7 @@ class SiteNav extends HTMLElement {
       { href: 'aboutMe.html', label: 'About Me' },
       { href: 'customHandheldConsole.html', label: 'Custom Handheld Console' },
       { href: 'codingProjects.html', label: 'Coding Projects' },
+      { href: 'feedback.html', label: 'Site Feedback'},
     ];
 
     const linkHTML = links.map(({ href, label }) => {
