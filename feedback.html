@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Feedback</title>
+        <script src="nav.js" defer></script>
+        <link rel="icon" type="image/x-icon" href="favicon.ico">
+        <link rel="stylesheet" type="text/css" href="styles.css">
+    </head>
+
+    <body style="background-color: lightseagreen">
+        <site-nav></site-nav>
+
+        <p>On this page, you are able to send a feedback message to me. Thank you for helping me improve this site.</p>
+    
+        <form id="feedbackForm">
+            <input type="hidden" name="access_key" value="2d27857e-fad0-4203-a969-6e1127c94012">
+            <input type="checkbox" name="botcheck" class="hidden" style="display:none">
+
+            <label for="name">Your Name:</label>
+            <br>
+            <input type="text" id="name" name="user_name" required>
+
+            <br>
+            <br>
+            <label for="email">Your Email:</label>
+            <br>
+            <input type="email" id="email" name="user_email" required>
+            
+            <br>
+            <br>
+
+            <label for="feedback">Your Feedback:</label>
+            <br>
+            <br>
+            <textarea id="feedback" name="user_feedback" rows="4" cols="50" required></textarea>
+
+            <br>
+            <button type="submit">Submit</button>
+        </form>
+    
+        <p id="statusMessage"></p>
+        
+        <script>
+            const form = document.getElementById("feedbackForm");
+            const statusMessage = document.getElementById("statusMessage");
+
+            form.addEventListener("submit", async function(event){
+                event.preventDefault();
+
+                const name = document.getElementById("name").value;
+                const email = document.getElementById("email").value;
+                const feedback = document.getElementById("feedback").value;
+                
+                statusMessage.textContent = "Sending...";
+
+                const formData = new FormData(form);
+
+                try {
+                    const response = await fetch("https://api.web3forms.com/submit", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        statusMessage.textContent = `Thank you, ${name}! Your feedback was received.`;
+                        form.reset();
+                    } else {
+                        statusMessage.textContent = "There was an error submitting your feedback, please try again.";
+                    }
+                } catch (error) {
+                    statusMessage.textContent = "There was an error submitting your feedback.";
+                }
+            });
+        </script>
+    
+    </body>
+
+
+</html>
