@@ -1,108 +1,275 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Custom Handheld Console</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Custom Handheld Console — Matthew Bennett</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
     <script src="nav.js" defer></script>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" type="text/css" href="styles.css">
   </head>
-  <site-nav></site-nav>
-  <body style="background-color: limegreen">
-      <h1>Custom Handheld Console</h1>
-      <a href="https://github.com/Matthew-B549/Custom-Handheld-Console/tree/main" target="_blank">This links to my github page for this project.</a>
-    
-      <br>
-      <br>
-    <img src="images/V2_Homescreen.jpg" alt="Custom Handheld Console Homescreen" width="500">
-    <p>This is what the homescreen of the V2 Console looks like!</p>
-    
-    <hr>
-    <br>
+  <body>
+    <site-nav></site-nav>
 
-    <p><b>My inspiration:</b> This project was largely inspired by the Nintendo Game Boy. In contrast to the cartridge style, all of the software is installed directly onto the ESP32. The software that I have uploaded includes 15 games (my favorite one being pong), but you are able to code in more of your own. The SD card (visible in the pictures at the bottom) is used to store high scores, but it can be repurposed in the software.</p>
+    <main>
+      <section class="page-hero page-hero--compact">
+        <div class="container">
+          <div class="hero-split">
+            <div>
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Hardware Build Log · Updated 12/13/2026
+              </div>
+              <h1 class="hero-title hero-title--wide">Custom Handheld Console</h1>
+              <p class="hero-lead">
+                A Game Boy-inspired handheld console built from scratch with an ESP32, a 2.4&quot; TFT display, LM386 speaker audio, and three custom KiCad PCB revisions.
+              </p>
 
-    <p>I started off by thinking what hardware would need to go into the console. My earliest prototyping involved reading in push buttons presss on an ESP32. (I struggled briefly with flashing the ESP32 because I selected the wrong module when uploading from Arduino IDE)</p>
-    <p>I then connected a TFT display to the ESP32 and began learning how to use the <a href="https://github.com/Bodmer/TFT_eSPI" target="_blank">TFT_eSPI library</a> to draw text on the screen</p>
-    <img src="images/EarlyPrototyping.jpg" alt="Early Prototyping" width="500">
-    <p>This image shows my early breadboarding with the buttons and TFT LCD display (facing the wrong way).</p>
-       
-    <br>
-    <p>After some time playing around with the library I created a simple pong game and had a lot of fun playing on my mess of wires.</p>
-    <p>I decided that this pong game needed some sound and so I added a small 8 ohm speaker to a separate breadboard and used an LM386 amplifier to drive it.</p>
-    <hr>
-    <p><em>While playing around with the speaker circuit, I started hearing almost voices in my head. After briefly thinking that I was going crazy, I listened very closely and heard some songs. I noticed that as my hand touched certain parts of the circuit, a radio station was playing. My body has accidentally become an antenna and the LM386 amplifier I was using was amplifying the raw radio signals which were able to be played on the speaker.</em></p>
-    <video width = "640" height="480" controls>
-      <source src="videos/unexpectedAntenna.mp4" type="video/mp4">
-      Your browser does not support the video tag.
-    </video>
-    <p>This video shows the radio signals I picked up while interacting with the speaker circuit.</p>
-    <hr>
-    <br>
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/Custom-Handheld-Console/tree/main"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Project on GitHub
+                </a>
+                <a href="#v1-to-v2" class="btn btn-secondary">Jump to PCB Revisions</a>
+              </div>
+            </div>
 
-    <p><b>A note on Agentic Coding:</b> After coding the pong game, I found that coding the games was very time consuming. I was more interested in moving with the hardware part and getting on to PCB design. Thus, I decided to experiment with Agentic coding. I found that the various Agents that I used were able to iterate incredibly quickly to varying levels of results. Individually, many of the games are decently coded and perform well. However, I found that the Agents struggled in creating a unified system and some of the code is messy at times.</p>
-    <hr>
-    <br>
+            <figure class="hero-media media-figure">
+              <img src="images/V2_Homescreen.jpg" alt="Custom Handheld Console V2 Homescreen" />
+              <figcaption>
+                <span>V2 Console Homescreen</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
+          </div>
 
-    <p>I learned to design an PCB on KiCad through various tutorials online. As this was my first PCB, I found it challenging at first, but I was entirely surprised when the PCB worked the first time I tested it (although V1 had many flaws that I fixed later on in V2). The files for all my PCB designs can be found at the GitHub repo linked at the top of this page.</p>
-    
-    <p>V1 Schematic</p>
-    <img src="images/V1_Schematic.png" alt="V1 Schematic" width="800">
+          <div class="spec-strip">
+            <div class="spec-item">
+              <div class="spec-label">Microcontroller</div>
+              <div class="spec-value">ESP32</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Display</div>
+              <div class="spec-value">2.4&quot; TFT LCD (SPI)</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Audio</div>
+              <div class="spec-value">8&Omega; Speaker + LM386</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">V2 Board Size</div>
+              <div class="spec-value">100 &times; 100 mm</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-label">Software</div>
+              <div class="spec-value">15 Built-in Games</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <p>Soldering up the comically large V1 PCB (size explained below).</p>
-    <img src="images/V1_Soldering.jpg" alt="V1 Soldering" width="600">
+      <article class="container-narrow" style="padding-top: 20px; padding-bottom: 40px;">
+        <nav class="toc-bar" aria-label="Build log sections">
+          <a href="#inspiration" class="toc-link">01. Inspiration &amp; Prototyping</a>
+          <a href="#audio" class="toc-link">02. Audio &amp; Radio Antenna</a>
+          <a href="#agentic-coding" class="toc-link">03. Agentic Coding</a>
+          <a href="#v1-to-v2" class="toc-link">04. PCB Design (V1 &rarr; V2)</a>
+          <a href="#reflection" class="toc-link">05. Reflection</a>
+          <a href="#v3" class="toc-link">06. V2 &rarr; V3 Fix</a>
+        </nav>
 
-    <p><b>Flaws and what changed from V1 to V2...</b></p>
-    <ul>
-        <li>The primary change was in size. I shrunk the PCB from 133mm by 170mm to a more standard 100mm by 100mm (<em>Note: I have no idea how I chose the dimensions of 133 by 170 originally, but the board went from being comically large to a more standard size.)</em></li>
-        <br>
-        <li>The dramatic decrease in size meant that the traces had to be routed more intentionally. I completely remapped all the ESP32 pins to reduce crossing traces and the need for vias.</li>
-        <br>
-        <li>I also focused on signal integrity for my SPI traces (between the ESP32 and display) by placing resistors along the high frequency SPI lines.</li>
-        <br>
-        <li>I also routed the speaker trace away from the high frequency SPI lines to minimize interference.</li>
-    </ul>
+        <div class="prose">
+          <!-- 01. Inspiration & Prototyping -->
+          <section id="inspiration" class="prose-section">
+            <h2><span class="section-num">01</span> Inspiration &amp; Early Prototyping</h2>
+            <p>
+              <strong>My inspiration:</strong> This project was largely inspired by the Nintendo Game Boy. In contrast to the cartridge style, all of the software is installed directly onto the ESP32. The software that I have uploaded includes 15 games (my favorite one being pong), but you are able to code in more of your own. The SD card (visible in the pictures at the bottom) is used to store high scores, but it can be repurposed in the software.
+            </p>
+            <p>
+              I started off by thinking what hardware would need to go into the console. My earliest prototyping involved reading in push buttons presss on an ESP32. (I struggled briefly with flashing the ESP32 because I selected the wrong module when uploading from Arduino IDE)
+            </p>
+            <p>
+              I then connected a TFT display to the ESP32 and began learning how to use the
+              <a href="https://github.com/Bodmer/TFT_eSPI" target="_blank" rel="noopener noreferrer">TFT_eSPI library</a>
+              to draw text on the screen.
+            </p>
 
-    <hr>
+            <figure class="media-figure">
+              <img src="images/EarlyPrototyping.jpg" alt="Early Prototyping" />
+              <figcaption>
+                <span>This image shows my early breadboarding with the buttons and TFT LCD display (facing the wrong way).</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
 
-    <p>The cleaner V2 Schematic</p>
-    <img src="images/V2_Schematic.png" alt="V2 Schematic" width="800">
+            <p>
+              After some time playing around with the library I created a simple pong game and had a lot of fun playing on my mess of wires.
+            </p>
+          </section>
 
-    <p>Here is the more compact V2:</p>
-    <img src="images/V2_3d.jpg" alt="V2 3d Viewer" width="600">
+          <!-- 02. Audio & Unexpected Antenna -->
+          <section id="audio" class="prose-section">
+            <h2><span class="section-num">02</span> Adding Audio &amp; The Unexpected Radio</h2>
+            <p>
+              I decided that this pong game needed some sound and so I added a small 8 ohm speaker to a separate breadboard and used an LM386 amplifier to drive it.
+            </p>
 
-    <p>The fully assembled V2 PCB on the homescreen.</p>
-    <img src="images/V2_Homescreen.jpg" alt="V2 Homescreen" width="800">
+            <div class="callout callout--amber">
+              <div class="callout-title">Unexpected Discovery — Human Radio Antenna</div>
+              <p>
+                <em>While playing around with the speaker circuit, I started hearing almost voices in my head. After briefly thinking that I was going crazy, I listened very closely and heard some songs. I noticed that as my hand touched certain parts of the circuit, a radio station was playing. My body has accidentally become an antenna and the LM386 amplifier I was using was amplifying the raw radio signals which were able to be played on the speaker.</em>
+              </p>
+            </div>
 
-    <p>I finally had a fully functional game console! I played around on the games and was impressed by how far the project had come. From early testing, I realized that the console still had various issues. Reflecting on these issues has helped me learn and improve on future projects.</p>
+            <figure class="media-figure">
+              <video controls preload="metadata">
+                <source src="videos/unexpectedAntenna.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
+              <figcaption>
+                <span>This video shows the radio signals I picked up while interacting with the speaker circuit.</span>
+              </figcaption>
+            </figure>
+          </section>
 
-    <hr>
+          <!-- 03. Agentic Coding -->
+          <section id="agentic-coding" class="prose-section">
+            <h2><span class="section-num">03</span> A Note on Agentic Coding</h2>
+            <div class="callout callout--teal">
+              <div class="callout-title">Software Iteration Experience</div>
+              <p>
+                After coding the pong game, I found that coding the games was very time consuming. I was more interested in moving with the hardware part and getting on to PCB design. Thus, I decided to experiment with Agentic coding. I found that the various Agents that I used were able to iterate incredibly quickly to varying levels of results. Individually, many of the games are decently coded and perform well. However, I found that the Agents struggled in creating a unified system and some of the code is messy at times.
+              </p>
+            </div>
+          </section>
 
-    <p><b>My Reflection</b></p>
-    <p>This was my first project in which I made a PCB and I am exceptionally proud with the results. While there was much improvement from V1 to V2, there are still some issues I have come across when testing and using the Handheld Console. I have outlined some of the issues below:</p>
-    <ul>
-        <li>The ESP32 sometimes struggles to boot. This issue is likely due to weak battery connections and loosely attached power system on the back. On the back of the PCB, the battery, the buck boost converter, and the charging module are taped to the PCB. The PCB was not designed with this power system in mind nor was the selected converter chosen for efficiency or reliability. (In a similar fashion, the speaker is also taped to the back).</li>
-        
-        <br>
+          <!-- 04. PCB Design: V1 to V2 -->
+          <section id="v1-to-v2" class="prose-section">
+            <h2><span class="section-num">04</span> PCB Design: From V1 to V2</h2>
+            <p>
+              I learned to design an PCB on KiCad through various tutorials online. As this was my first PCB, I found it challenging at first, but I was entirely surprised when the PCB worked the first time I tested it (although V1 had many flaws that I fixed later on in V2). The files for all my PCB designs can be found at the GitHub repo linked at the top of this page.
+            </p>
 
-        <li>I have not made a 3d printed case for this project. This is largely because of the irregular shape of the components mounted on the PCB. Large capacitors (among other components) poke through where the case would be. Again, the PCB was not designed specifically to work with a 3d printed case. These are all considerations that should be made earlier on in the process before ordering the PCB to ensure that both parts of the equation fit together.</li>
-        
-        <br>
-        
-        <li>Even through my first 2 revisions and many measurements, the footprint for the ESP32 is slightly too small and pins may need to be bent in order to fit the footprint and be soldered in. <b>This is fixed in V3</b></li>
-        
-        <br>
+            <figure class="media-figure">
+              <img src="images/V1_Schematic.png" alt="V1 Schematic" />
+              <figcaption>
+                <span>V1 Schematic</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
 
-        <li>These design flaws heavily impact my experience when using the Console. They also make the Console very fragile and difficult to pass around and share.</li>
-    </ul>
+            <figure class="media-figure">
+              <img src="images/V1_Soldering.jpg" alt="V1 Soldering" />
+              <figcaption>
+                <span>Soldering up the comically large V1 PCB (size explained below).</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
 
-<p>Notice the usage of tape:</p>
-<img src="images/V2_Back.jpg" alt="V2 Back" width="800">
-<hr>
+            <p><strong>Flaws and what changed from V1 to V2...</strong></p>
+            <ul>
+              <li>
+                The primary change was in size. I shrunk the PCB from 133mm by 170mm to a more standard 100mm by 100mm (<em>Note: I have no idea how I chose the dimensions of 133 by 170 originally, but the board went from being comically large to a more standard size.</em>)
+              </li>
+              <li>
+                The dramatic decrease in size meant that the traces had to be routed more intentionally. I completely remapped all the ESP32 pins to reduce crossing traces and the need for vias.
+              </li>
+              <li>
+                I also focused on signal integrity for my SPI traces (between the ESP32 and display) by placing resistors along the high frequency SPI lines.
+              </li>
+              <li>
+                I also routed the speaker trace away from the high frequency SPI lines to minimize interference.
+              </li>
+            </ul>
 
-<p><b>So what actually changed from V2 to V3?</b> The only thing changed from V2 to V3 is the ESP32 footprint. In my first two versions, the PCB footprint was much smaller than my microcontroller's footprint. I had to bend the pins to make it fit in. This is mainly because of errors I made in measuring and using other models I had found online. To ensure that the V3 footprint is correct, I first made a CAD model of my ESP32 in Fusion. I then 3d printed it and made sure it was the exact same size. I then made the footprint with the same specifications from CAD and ensured that the CAD model and the footprint fit together.</p>
+            <figure class="media-figure">
+              <img src="images/V2_Schematic.png" alt="V2 Schematic" />
+              <figcaption>
+                <span>The cleaner V2 Schematic</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
 
-<hr>
+            <div class="media-grid">
+              <figure class="media-figure">
+                <img src="images/V2_3d.jpg" alt="V2 3d Viewer" />
+                <figcaption>
+                  <span>Here is the more compact V2 (3D Viewer)</span>
+                  <span class="zoom-hint">Zoom</span>
+                </figcaption>
+              </figure>
 
-<p>Thank you so much for reading to the end of the project. I hope you enjoyed it. This page was last updated 12/13/2026.</p>
-</body>
+              <figure class="media-figure">
+                <img src="images/V2_Homescreen.jpg" alt="V2 Homescreen" />
+                <figcaption>
+                  <span>The fully assembled V2 PCB on the homescreen</span>
+                  <span class="zoom-hint">Zoom</span>
+                </figcaption>
+              </figure>
+            </div>
+
+            <p>
+              I finally had a fully functional game console! I played around on the games and was impressed by how far the project had come. From early testing, I realized that the console still had various issues. Reflecting on these issues has helped me learn and improve on future projects.
+            </p>
+          </section>
+
+          <!-- 05. Reflection -->
+          <section id="reflection" class="prose-section">
+            <h2><span class="section-num">05</span> My Reflection</h2>
+            <p>
+              This was my first project in which I made a PCB and I am exceptionally proud with the results. While there was much improvement from V1 to V2, there are still some issues I have come across when testing and using the Handheld Console. I have outlined some of the issues below:
+            </p>
+            <ul>
+              <li>
+                The ESP32 sometimes struggles to boot. This issue is likely due to weak battery connections and loosely attached power system on the back. On the back of the PCB, the battery, the buck boost converter, and the charging module are taped to the PCB. The PCB was not designed with this power system in mind nor was the selected converter chosen for efficiency or reliability. (In a similar fashion, the speaker is also taped to the back).
+              </li>
+              <li>
+                I have not made a 3d printed case for this project. This is largely because of the irregular shape of the components mounted on the PCB. Large capacitors (among other components) poke through where the case would be. Again, the PCB was not designed specifically to work with a 3d printed case. These are all considerations that should be made earlier on in the process before ordering the PCB to ensure that both parts of the equation fit together.
+              </li>
+              <li>
+                Even through my first 2 revisions and many measurements, the footprint for the ESP32 is slightly too small and pins may need to be bent in order to fit the footprint and be soldered in. <strong>This is fixed in V3.</strong>
+              </li>
+              <li>
+                These design flaws heavily impact my experience when using the Console. They also make the Console very fragile and difficult to pass around and share.
+              </li>
+            </ul>
+
+            <figure class="media-figure">
+              <img src="images/V2_Back.jpg" alt="V2 Back" />
+              <figcaption>
+                <span>Notice the usage of tape on the back of V2</span>
+                <span class="zoom-hint">Click to zoom</span>
+              </figcaption>
+            </figure>
+          </section>
+
+          <!-- 06. V2 to V3 -->
+          <section id="v3" class="prose-section">
+            <h2><span class="section-num">06</span> What Changed from V2 to V3?</h2>
+            <p>
+              The only thing changed from V2 to V3 is the ESP32 footprint. In my first two versions, the PCB footprint was much smaller than my microcontroller's footprint. I had to bend the pins to make it fit in. This is mainly because of errors I made in measuring and using other models I had found online. To ensure that the V3 footprint is correct, I first made a CAD model of my ESP32 in Fusion. I then 3d printed it and made sure it was the exact same size. I then made the footprint with the same specifications from CAD and ensured that the CAD model and the footprint fit together.
+            </p>
+
+            <div class="callout" style="margin-top: 28px;">
+              <p style="margin-bottom: 0;">
+                Thank you so much for reading to the end of the project. I hope you enjoyed it.
+                <span style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.84rem; display: block; margin-top: 6px;">
+                  Last updated 12/13/2026
+                </span>
+              </p>
+            </div>
+          </section>
+        </div>
+      </article>
+    </main>
+
+    <site-footer></site-footer>
+  </body>
 </html>

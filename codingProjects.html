@@ -1,17 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Coding Projects</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coding Projects — Matthew Bennett</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
     <script src="nav.js" defer></script>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" type="text/css" href="styles.css">
   </head>
+  <body>
     <site-nav></site-nav>
-  <body style="background-color: turquoise">
-      <h1>On this page, you can access all of my coding projects.</h1>
-      <p>I have been experimenting with agentic coding. With some of these projects I have experimented with web tunneling to my raspberry pi 4.</p>
-      <a href="https://code.matthewthebennett.com" class="btn">Open Code Editor</a>
-      <br>
-      <a href="https://matthewthebennett.com/schematicEditor" class="btn"> Open Schematic Editor</a>
-      </body>
+
+    <main>
+      <section class="page-hero page-hero--compact">
+        <div class="container">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Software &amp; Web Tools
+          </div>
+          <h1 class="hero-title hero-title--wide">Coding Projects</h1>
+          <p class="hero-lead">
+            On this page, you can access all of my coding projects.
+          </p>
+          <p class="hero-sub" style="margin-bottom: 0;">
+            I have been experimenting with agentic coding. With some of these projects I have
+            experimented with web tunneling to my Raspberry Pi 4.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="grid-3">
+            <!-- Schematic Editor -->
+            <article class="card card--interactive">
+              <a href="schematicEditor.html" class="card-media" aria-label="Open Schematic Editor">
+                <img src="images/FritzingStudio_Preview.png" alt="FritzingStudio Schematic Editor showing an Arduino Traffic Light circuit on a breadboard" />
+              </a>
+              <div class="card-body">
+                <div class="tag-list" style="margin-bottom: 12px;">
+                  <span class="tag tag--accent">Breadboard</span>
+                  <span class="tag">Schematic</span>
+                  <span class="tag">PCB</span>
+                  <span class="tag">Simulator</span>
+                </div>
+                <h2 class="card-title">Schematic Editor (FritzingStudio)</h2>
+                <p class="card-desc">
+                  A full browser-based hobby electronics CAD &amp; simulation IDE supporting breadboard wiring, schematic diagrams, PCB layout, Arduino sketches, and live circuit simulation.
+                </p>
+                <p class="disclaimer-note">
+                  <strong>Disclaimer:</strong> FritzingStudio is not my original invention&mdash;it is a browser-based recreation reverse engineered from the open-source <a href="https://fritzing.org" target="_blank" rel="noopener noreferrer">Fritzing</a> application.
+                </p>
+                <div class="card-footer">
+                  <a href="schematicEditor.html" class="btn btn-primary btn-sm">
+                    Open Schematic Editor
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                  <span class="status-pill status-pill--live">
+                    <span class="status-dot"></span>Built-in
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Code Editor -->
+            <article class="card card--interactive">
+              <div class="card-media card-media--graphic">
+                <svg viewBox="0 0 280 150" width="230" height="124" aria-hidden="true">
+                  <rect x="8" y="8" width="264" height="134" rx="12" fill="#0b1120" stroke="#1e293b" stroke-width="2" />
+                  <circle cx="28" cy="25" r="4" fill="#ef4444" />
+                  <circle cx="42" cy="25" r="4" fill="#f59e0b" />
+                  <circle cx="56" cy="25" r="4" fill="#10b981" />
+                  <line x1="8" y1="39" x2="272" y2="39" stroke="#1e293b" stroke-width="1.5" />
+                  <rect x="28" y="55" width="90" height="9" rx="4" fill="#38bdf8" opacity="0.88" />
+                  <rect x="28" y="75" width="160" height="9" rx="4" fill="#94a3b8" opacity="0.55" />
+                  <rect x="48" y="95" width="128" height="9" rx="4" fill="#14b8a6" opacity="0.88" />
+                  <rect x="28" y="115" width="76" height="9" rx="4" fill="#a78bfa" opacity="0.72" />
+                </svg>
+              </div>
+              <div class="card-body">
+                <div class="tag-list" style="margin-bottom: 12px;">
+                  <span class="tag">Raspberry Pi 4</span>
+                  <span class="tag">Web Tunnel</span>
+                  <span class="tag">Remote IDE</span>
+                </div>
+                <h2 class="card-title">Code Editor</h2>
+                <p class="card-desc">
+                  Remote browser-based code editor hosted on my Raspberry Pi 4 via a web tunnel. Accessible whenever the tunnel device is powered on.
+                </p>
+                <div class="card-footer">
+                  <a
+                    href="https://code.matthewthebennett.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-secondary btn-sm"
+                  >
+                    Open Code Editor
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M7 17L17 7M7 7h10v10" />
+                    </svg>
+                  </a>
+                  <span class="status-pill" title="Requires Raspberry Pi 4 tunnel to be online">
+                    <span class="status-dot"></span>Pi Tunnel
+                  </span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Antigravity Apps -->
+            <article class="card card--interactive">
+              <a href="antigravityApps.html" class="card-media card-media--graphic" aria-label="View Antigravity Apps">
+                <div class="app-mosaic">
+                  <img src="images/apps/partFinder.png" alt="Part Finder" />
+                  <img src="images/apps/concertWhiz.png" alt="Concert Whiz" />
+                  <img src="images/apps/CineVault.svg" alt="Cine Vault" />
+                  <img src="images/apps/smartPlate.svg" alt="Smart Plate" />
+                  <img src="images/apps/mathPro.svg" alt="Math Pro" />
+                  <img src="images/apps/unpublished.svg" alt="Unpublished" />
+                </div>
+              </a>
+              <div class="card-body">
+                <div class="tag-list" style="margin-bottom: 12px;">
+                  <span class="tag tag--accent">6 Apps</span>
+                  <span class="tag">Android</span>
+                  <span class="tag">Kotlin</span>
+                </div>
+                <h2 class="card-title">Antigravity Apps</h2>
+                <p class="card-desc">
+                  Six native Android apps I designed with Antigravity: PartFinder, Concert Whiz, CineVault, smartPlate, mathPro, and Unpublished.
+                </p>
+                <div class="card-footer">
+                  <a href="antigravityApps.html" class="btn btn-primary btn-sm">
+                    View Antigravity Apps
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 5l7 7-7 7" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+  </body>
 </html>

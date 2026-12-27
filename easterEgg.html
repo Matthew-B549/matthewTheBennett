@@ -2,10 +2,61 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>easterEgg</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Easter Egg — Matthew Bennett</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      body {
+        background: #0b1120;
+        color: #f1f5f9;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+        background-image: radial-gradient(rgba(20, 184, 166, 0.14) 1px, transparent 1px);
+        background-size: 24px 24px;
+      }
+      .egg-card {
+        max-width: 560px;
+        width: 100%;
+        background: #131c31;
+        border: 1px solid rgba(20, 184, 166, 0.35);
+        border-radius: 16px;
+        padding: 36px 32px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      .egg-badge {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: #2dd4bf;
+        background: rgba(20, 184, 166, 0.12);
+        border: 1px solid rgba(20, 184, 166, 0.35);
+        padding: 4px 12px;
+        border-radius: 999px;
+        margin-bottom: 18px;
+      }
+      .egg-card h1 {
+        color: #f8fafc;
+        font-size: 1.75rem;
+        margin-bottom: 12px;
+      }
+      .egg-card h2 {
+        color: #94a3b8;
+        font-size: 1.05rem;
+        font-weight: 500;
+        line-height: 1.6;
+        margin-bottom: 28px;
+      }
+    </style>
   </head>
   <body>
-    <h1>HEY, you aren't supposed to be here...</h1>
-    <h2>You just found an easter egg. Congratulations to you!</h2>
+    <div class="egg-card">
+      <div class="egg-badge">SECRET ROUTE FOUND</div>
+      <h1>HEY, you aren't supposed to be here...</h1>
+      <h2>You just found an easter egg. Congratulations to you!</h2>
+      <a href="index.html" class="btn btn-primary">Return to Home</a>
+    </div>
   </body>
 </html>

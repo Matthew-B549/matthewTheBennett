@@ -1,16 +1,83 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>About Me</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>About Me — Matthew Bennett</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
     <script src="nav.js" defer></script>
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    <link rel="stylesheet" type="text/css" href="styles.css">
   </head>
+  <body>
     <site-nav></site-nav>
-  <body style="background-color: rgb(247, 247, 145)">
-      <h1>This page gives you a little bit of background information about me.</h1>
-      <p>My name is Matthew Bennett. I am an 11th Grader at Lexington High School.</p>
-      <p>I have a passion for building things. The projects that I create take inspiration from my interests.</p>
-      <p>As an avid video game player, I was interested in purchasing a video game console such as a Game Boy to play some retro games. I did some research and saw that it was possible to build my own Handheld Game Console. The one that I built uses an ESP32 and a 2.4" display. While it has a somewhat limited game library and known flaws, it was a great learning experience and was a great start to my journey of creating my own projects.</p>
+
+    <main>
+      <section class="page-hero page-hero--compact">
+        <div class="container">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Background
+          </div>
+          <h1 class="hero-title hero-title--wide">About Me</h1>
+          <p class="hero-lead" style="margin-bottom: 0;">
+            This page gives you a little bit of background information about me.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="about-grid">
+            <div class="prose">
+              <div class="info-card">
+                <p>
+                  My name is <strong>Matthew Bennett</strong>. I am an 11th Grader at Lexington High School.
+                </p>
+                <p>
+                  I have a passion for building things. The projects that I create take inspiration from my interests.
+                </p>
+                <p style="margin-bottom: 0;">
+                  As an avid video game player, I was interested in purchasing a video game console such as a Game Boy to play some retro games. I did some research and saw that it was possible to build my own Handheld Game Console. The one that I built uses an ESP32 and a 2.4&quot; display. While it has a somewhat limited game library and known flaws, it was a great learning experience and was a great start to my journey of creating my own projects.
+                </p>
+              </div>
+
+              <div class="btn-row" style="margin-top: 24px;">
+                <a href="customHandheldConsole.html" class="btn btn-primary">
+                  See the Handheld Console
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7" />
+                  </svg>
+                </a>
+                <a href="feedback.html" class="btn btn-secondary">Send Feedback</a>
+              </div>
+            </div>
+
+            <aside class="info-card">
+              <h2 style="font-size: 1.05rem; font-weight: 700;">At a Glance</h2>
+              <div class="info-list">
+                <div class="info-row">
+                  <span class="info-key">School</span>
+                  <span class="info-val">Lexington High School · 11th Grade</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">Hardware</span>
+                  <span class="info-val">ESP32, KiCad PCBs, Fusion CAD, 3D Printing</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">Software</span>
+                  <span class="info-val">C++ / Arduino, Web Dev, Agentic Coding</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-key">Tinkering</span>
+                  <span class="info-val">Raspberry Pi 4, Retro Gaming, Electronics</span>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
   </body>
 </html>
