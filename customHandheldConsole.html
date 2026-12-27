@@ -90,10 +90,10 @@
           <section id="inspiration" class="prose-section">
             <h2><span class="section-num">01</span> Inspiration &amp; Early Prototyping</h2>
             <p>
-              <strong>My inspiration:</strong> This project was largely inspired by the Nintendo Game Boy. In contrast to the cartridge style, all of the software is installed directly onto the ESP32. The software that I have uploaded includes 15 games (my favorite one being pong), but you are able to code in more of your own. The SD card (visible in the pictures at the bottom) is used to store high scores, but it can be repurposed in the software.
+              <strong>My inspiration:</strong> This project was largely inspired by the Nintendo Game Boy. In contrast to the cartridge style, all of the software is installed directly onto the ESP32. The software that I have uploaded includes 15 games (my favorite one being Pong), but you are able to code in more of your own. The SD card (visible in the pictures at the bottom) is used to store high scores, but it can be repurposed in the software.
             </p>
             <p>
-              I started off by thinking what hardware would need to go into the console. My earliest prototyping involved reading in push buttons presss on an ESP32. (I struggled briefly with flashing the ESP32 because I selected the wrong module when uploading from Arduino IDE)
+              I started off by thinking about what hardware would need to go into the console. My earliest prototyping involved reading in push button presses on an ESP32. (I struggled briefly with flashing the ESP32 because I selected the wrong module when uploading from the Arduino IDE.)
             </p>
             <p>
               I then connected a TFT display to the ESP32 and began learning how to use the
@@ -110,7 +110,7 @@
             </figure>
 
             <p>
-              After some time playing around with the library I created a simple pong game and had a lot of fun playing on my mess of wires.
+              After some time playing around with the library, I created a simple Pong game and had a lot of fun playing on my mess of wires.
             </p>
           </section>
 
@@ -118,13 +118,13 @@
           <section id="audio" class="prose-section">
             <h2><span class="section-num">02</span> Adding Audio &amp; The Unexpected Radio</h2>
             <p>
-              I decided that this pong game needed some sound and so I added a small 8 ohm speaker to a separate breadboard and used an LM386 amplifier to drive it.
+              I decided that this Pong game needed some sound, so I added a small 8-ohm speaker to a separate breadboard and used an LM386 amplifier to drive it.
             </p>
 
             <div class="callout callout--amber">
               <div class="callout-title">Unexpected Discovery — Human Radio Antenna</div>
               <p>
-                <em>While playing around with the speaker circuit, I started hearing almost voices in my head. After briefly thinking that I was going crazy, I listened very closely and heard some songs. I noticed that as my hand touched certain parts of the circuit, a radio station was playing. My body has accidentally become an antenna and the LM386 amplifier I was using was amplifying the raw radio signals which were able to be played on the speaker.</em>
+                <em>While playing around with the speaker circuit, I started hearing almost voices in my head. After briefly thinking that I was going crazy, I listened very closely and heard some songs. I noticed that as my hand touched certain parts of the circuit, a radio station was playing. My body had accidentally become an antenna and the LM386 amplifier I was using was amplifying the raw radio signals which were able to be played on the speaker.</em>
               </p>
             </div>
 
@@ -145,7 +145,7 @@
             <div class="callout callout--teal">
               <div class="callout-title">Software Iteration Experience</div>
               <p>
-                After coding the pong game, I found that coding the games was very time consuming. I was more interested in moving with the hardware part and getting on to PCB design. Thus, I decided to experiment with Agentic coding. I found that the various Agents that I used were able to iterate incredibly quickly to varying levels of results. Individually, many of the games are decently coded and perform well. However, I found that the Agents struggled in creating a unified system and some of the code is messy at times.
+                After coding the Pong game, I found that coding the games was very time-consuming. I was more interested in moving forward with the hardware part and getting on to PCB design. Thus, I decided to experiment with agentic coding. I found that the various agents that I used were able to iterate incredibly quickly with varying levels of results. Individually, many of the games are decently coded and perform well. However, I found that the agents struggled to create a unified system, and some of the code is messy at times.
               </p>
             </div>
           </section>
@@ -154,7 +154,7 @@
           <section id="v1-to-v2" class="prose-section">
             <h2><span class="section-num">04</span> PCB Design: From V1 to V2</h2>
             <p>
-              I learned to design an PCB on KiCad through various tutorials online. As this was my first PCB, I found it challenging at first, but I was entirely surprised when the PCB worked the first time I tested it (although V1 had many flaws that I fixed later on in V2). The files for all my PCB designs can be found at the GitHub repo linked at the top of this page.
+              I learned to design a PCB in KiCad through various tutorials online. As this was my first PCB, I found it challenging at first, but I was entirely surprised when the PCB worked the first time I tested it (although V1 had many flaws that I fixed later on in V2). The files for all my PCB designs can be found at the GitHub repo linked at the top of this page.
             </p>
 
             <figure class="media-figure">
@@ -182,10 +182,10 @@
                 The dramatic decrease in size meant that the traces had to be routed more intentionally. I completely remapped all the ESP32 pins to reduce crossing traces and the need for vias.
               </li>
               <li>
-                I also focused on signal integrity for my SPI traces (between the ESP32 and display) by placing resistors along the high frequency SPI lines.
+                I also focused on signal integrity for my SPI traces (between the ESP32 and display) by placing resistors along the high-frequency SPI lines.
               </li>
               <li>
-                I also routed the speaker trace away from the high frequency SPI lines to minimize interference.
+                I also routed the speaker trace away from the high-frequency SPI lines to minimize interference.
               </li>
             </ul>
 
@@ -224,14 +224,14 @@
           <section id="reflection" class="prose-section">
             <h2><span class="section-num">05</span> My Reflection</h2>
             <p>
-              This was my first project in which I made a PCB and I am exceptionally proud with the results. While there was much improvement from V1 to V2, there are still some issues I have come across when testing and using the Handheld Console. I have outlined some of the issues below:
+              This was my first project in which I made a PCB, and I am exceptionally proud of the results. While there was much improvement from V1 to V2, there are still some issues I have come across when testing and using the Handheld Console. I have outlined some of the issues below:
             </p>
             <ul>
               <li>
-                The ESP32 sometimes struggles to boot. This issue is likely due to weak battery connections and loosely attached power system on the back. On the back of the PCB, the battery, the buck boost converter, and the charging module are taped to the PCB. The PCB was not designed with this power system in mind nor was the selected converter chosen for efficiency or reliability. (In a similar fashion, the speaker is also taped to the back).
+                The ESP32 sometimes struggles to boot. This issue is likely due to weak battery connections and a loosely attached power system on the back. On the back of the PCB, the battery, the buck-boost converter, and the charging module are taped to the PCB. The PCB was not designed with this power system in mind, nor was the selected converter chosen for efficiency or reliability. (In a similar fashion, the speaker is also taped to the back.)
               </li>
               <li>
-                I have not made a 3d printed case for this project. This is largely because of the irregular shape of the components mounted on the PCB. Large capacitors (among other components) poke through where the case would be. Again, the PCB was not designed specifically to work with a 3d printed case. These are all considerations that should be made earlier on in the process before ordering the PCB to ensure that both parts of the equation fit together.
+                I have not made a 3D-printed case for this project. This is largely because of the irregular shape of the components mounted on the PCB. Large capacitors (among other components) poke through where the case would be. Again, the PCB was not designed specifically to work with a 3D-printed case. These are all considerations that should be made earlier on in the process before ordering the PCB to ensure that both parts of the equation fit together.
               </li>
               <li>
                 Even through my first 2 revisions and many measurements, the footprint for the ESP32 is slightly too small and pins may need to be bent in order to fit the footprint and be soldered in. <strong>This is fixed in V3.</strong>
@@ -254,7 +254,7 @@
           <section id="v3" class="prose-section">
             <h2><span class="section-num">06</span> What Changed from V2 to V3?</h2>
             <p>
-              The only thing changed from V2 to V3 is the ESP32 footprint. In my first two versions, the PCB footprint was much smaller than my microcontroller's footprint. I had to bend the pins to make it fit in. This is mainly because of errors I made in measuring and using other models I had found online. To ensure that the V3 footprint is correct, I first made a CAD model of my ESP32 in Fusion. I then 3d printed it and made sure it was the exact same size. I then made the footprint with the same specifications from CAD and ensured that the CAD model and the footprint fit together.
+              The only thing changed from V2 to V3 is the ESP32 footprint. In my first two versions, the PCB footprint was much smaller than my microcontroller's footprint. I had to bend the pins to make it fit in. This is mainly because of errors I made in measuring and using other models I had found online. To ensure that the V3 footprint is correct, I first made a CAD model of my ESP32 in Fusion. I then 3D-printed it and made sure it was the exact same size. I then made the footprint with the same specifications from CAD and ensured that the CAD model and the footprint fit together.
             </p>
 
             <div class="callout" style="margin-top: 28px;">
