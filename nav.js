@@ -35,7 +35,7 @@ class SiteNav extends HTMLElement {
     this.innerHTML = `
       <header class="site-header">
         <div class="nav-inner">
-          <a href="index.html" class="nav-brand">
+          <a href="contactMe.html" class="nav-brand">
             <span class="brand-mark" aria-hidden="true">MB</span>
             <span>Matthew Bennett</span>
           </a>
