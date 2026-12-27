@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Me — Matthew Bennett</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="page-hero page-hero--compact">
+        <div class="container-narrow">
+          <div class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Get in Touch
+          </div>
+          <h1 class="hero-title hero-title--wide">Contact Me</h1>
+          <p class="hero-lead" style="margin-bottom: 0;">
+            Feel free to reach out about any of my hardware or software projects.
+          </p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container-narrow">
+          <div class="info-card">
+            <div class="info-list" style="margin-top: 0;">
+              <div class="info-row">
+                <span class="info-key">Name</span>
+                <span class="info-val" style="font-size: 1.1rem;">Matthew Bennett</span>
+              </div>
+
+              <div class="info-row">
+                <span class="info-key">Email</span>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px;">
+                  <a
+                    href="mailto:matei.bennett@gmail.com"
+                    style="font-size: 1.08rem; font-weight: 600; word-break: break-all;"
+                  >
+                    matei.bennett@gmail.com
+                  </a>
+                  <div class="btn-row">
+                    <a href="mailto:matei.bennett@gmail.com" class="btn btn-primary btn-sm">
+                      Send Email
+                    </a>
+                    <button type="button" id="copyEmailBtn" class="btn btn-secondary btn-sm">
+                      Copy Email
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <span class="info-key">GitHub</span>
+                <div style="margin-top: 4px;">
+                  <a
+                    href="https://github.com/Matthew-B549"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="font-weight: 600;"
+                  >
+                    github.com/Matthew-B549
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p style="margin-top: 20px; font-size: 0.92rem; color: var(--text-muted);">
+            Have quick feedback on the site itself? You can also use the
+            <a href="feedback.html">Site Feedback form</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      const copyBtn = document.getElementById("copyEmailBtn");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("matei.bennett@gmail.com");
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy Email";
+          }, 2000);
+        } catch {
+          copyBtn.textContent = "matei.bennett@gmail.com";
+        }
+      });
+    </script>
+  </body>
+</html>

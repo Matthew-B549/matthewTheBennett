@@ -19,6 +19,7 @@ class SiteNav extends HTMLElement {
       { href: 'customHandheldConsole.html', label: 'Handheld Console' },
       { href: 'codingProjects.html', label: 'Coding Projects' },
       { href: 'antigravityApps.html', label: 'Antigravity Apps' },
+      { href: 'contactMe.html', label: 'Contact' },
       { href: 'feedback.html', label: 'Feedback' },
     ];
 
@@ -110,6 +111,7 @@ class SiteFooter extends HTMLElement {
             <a href="customHandheldConsole.html">Handheld Console</a>
             <a href="codingProjects.html">Coding</a>
             <a href="antigravityApps.html">Antigravity Apps</a>
+            <a href="contactMe.html">Contact</a>
             <a href="feedback.html">Feedback</a>
           </div>
         </div>
