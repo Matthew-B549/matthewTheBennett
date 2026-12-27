@@ -12,68 +12,121 @@
     <site-nav></site-nav>
 
     <main>
-      <section class="page-hero page-hero--compact">
-        <div class="container-narrow">
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            Get in Touch
-          </div>
-          <h1 class="hero-title hero-title--wide">Contact Me</h1>
+      <section class="page-hero page-hero--compact" style="padding: 28px 0 24px;">
+        <div class="container">
+          <h1 class="hero-title hero-title--wide" style="margin-bottom: 10px;">Contact Me</h1>
           <p class="hero-lead" style="margin-bottom: 0;">
             Feel free to reach out about any of my hardware or software projects.
           </p>
         </div>
       </section>
 
-      <section class="section">
-        <div class="container-narrow">
-          <div class="info-card">
-            <div class="info-list" style="margin-top: 0;">
-              <div class="info-row">
-                <span class="info-key">Name</span>
-                <span class="info-val" style="font-size: 1.1rem;">Matthew Bennett</span>
-              </div>
+      <section class="section" style="padding: 32px 0 56px;">
+        <div class="container">
+          <div class="contact-grid">
+            <div class="info-card">
+              <div class="info-list" style="margin-top: 0;">
+                <div class="info-row">
+                  <span class="info-key">Name</span>
+                  <span class="info-val" style="font-size: 1.08rem;">Matthew Bennett</span>
+                </div>
 
-              <div class="info-row">
-                <span class="info-key">Email</span>
-                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px;">
+                <div class="info-row">
+                  <span class="info-key">Email</span>
                   <a
                     href="mailto:matei.bennett@gmail.com"
-                    style="font-size: 1.08rem; font-weight: 600; word-break: break-all;"
+                    style="font-size: 1.02rem; font-weight: 600; word-break: break-all; margin-top: 4px;"
                   >
                     matei.bennett@gmail.com
                   </a>
-                  <div class="btn-row">
-                    <a href="mailto:matei.bennett@gmail.com" class="btn btn-primary btn-sm">
-                      Send Email
+                  <div class="btn-row" style="margin-top: 10px;">
+                    <a
+                      href="https://mail.google.com/mail/?view=cm&to=matei.bennett@gmail.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-primary btn-sm"
+                    >
+                      Open in Gmail
                     </a>
                     <button type="button" id="copyEmailBtn" class="btn btn-secondary btn-sm">
                       Copy Email
                     </button>
                   </div>
                 </div>
-              </div>
 
-              <div class="info-row">
-                <span class="info-key">GitHub</span>
-                <div style="margin-top: 4px;">
+                <div class="info-row">
+                  <span class="info-key">GitHub</span>
                   <a
                     href="https://github.com/Matthew-B549"
                     target="_blank"
                     rel="noopener noreferrer"
-                    style="font-weight: 600;"
+                    style="font-weight: 600; margin-top: 4px;"
                   >
                     github.com/Matthew-B549
                   </a>
                 </div>
               </div>
             </div>
-          </div>
 
-          <p style="margin-top: 20px; font-size: 0.92rem; color: var(--text-muted);">
-            Have quick feedback on the site itself? You can also use the
-            <a href="feedback.html">Site Feedback form</a>.
-          </p>
+            <div class="form-card" style="padding: 26px 28px;">
+              <h2 class="section-title" style="font-size: 1.2rem; margin-bottom: 4px;">Send a Message</h2>
+              <p class="section-subtitle" style="margin-bottom: 18px;">
+                Prefer to message me directly from here? Fill out the form below.
+              </p>
+
+              <form id="contactForm">
+                <input type="hidden" name="access_key" value="5d701d3e-b33a-48b9-9202-a39bb211c9c8" />
+                <input type="hidden" name="subject" value="New Contact Message — matthewthebennett.com" />
+                <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="contactName" class="form-label">Your Name</label>
+                    <input
+                      type="text"
+                      id="contactName"
+                      name="user_name"
+                      class="form-input"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="contactEmail" class="form-label">Your Email</label>
+                    <input
+                      type="email"
+                      id="contactEmail"
+                      name="user_email"
+                      class="form-input"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="contactMessage" class="form-label">Message</label>
+                  <textarea
+                    id="contactMessage"
+                    name="user_message"
+                    class="form-textarea"
+                    rows="4"
+                    style="min-height: 110px;"
+                    placeholder="Write your message here..."
+                    required
+                  ></textarea>
+                </div>
+
+                <button type="submit" id="contactSubmitBtn" class="btn btn-primary">
+                  Send Message
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                  </svg>
+                </button>
+              </form>
+
+              <div id="contactStatus" class="status-banner" role="status" aria-live="polite"></div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -91,6 +144,47 @@
           }, 2000);
         } catch {
           copyBtn.textContent = "matei.bennett@gmail.com";
+        }
+      });
+
+      const contactForm = document.getElementById("contactForm");
+      const contactStatus = document.getElementById("contactStatus");
+      const contactSubmitBtn = document.getElementById("contactSubmitBtn");
+
+      function setContactStatus(text, type) {
+        contactStatus.textContent = text;
+        contactStatus.className = "status-banner visible " + type;
+      }
+
+      contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("contactName").value.trim();
+        contactSubmitBtn.disabled = true;
+        contactSubmitBtn.style.opacity = "0.7";
+        setContactStatus("Sending your message...", "info");
+
+        const formData = new FormData(contactForm);
+
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            setContactStatus(`Thank you, ${name}! Your message has been sent.`, "success");
+            contactForm.reset();
+          } else {
+            setContactStatus("There was an error sending your message, please try again.", "error");
+          }
+        } catch (error) {
+          setContactStatus("There was an error sending your message.", "error");
+        } finally {
+          contactSubmitBtn.disabled = false;
+          contactSubmitBtn.style.opacity = "";
         }
       });
     </script>
