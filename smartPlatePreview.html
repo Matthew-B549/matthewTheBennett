@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>smartPlate — Interactive Phone Preview</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>(function(){var t=localStorage.getItem('site-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+    <style>
+      .preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 48px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 32px;
+        }
+      }
+
+      .preview-info {
+        max-width: 460px;
+      }
+
+      .preview-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-highlights .hl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 8px;
+      }
+
+      /* Android Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .phone-bezel {
+        width: 382px;
+        max-width: calc(100vw - 24px);
+        background: #141824;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.28),
+          0 0 0 2px #2b3248,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 750px;
+        max-height: 84vh;
+        background: #fffbf6;
+        border-radius: 34px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #1f1a17;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        position: relative;
+      }
+
+      /* Android Status Bar */
+      .android-status {
+        height: 30px;
+        background: #fffbf6;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1f1a17;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .camera-punch {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #141824;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* Main Scroll Body */
+      .sp-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 14px 20px;
+        scrollbar-width: thin;
+        position: relative;
+      }
+
+      /* Top Header Bar (Discover) */
+      .sp-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .sp-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: #1f1a17;
+        letter-spacing: -0.02em;
+      }
+
+      .sp-mint-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #beeec5;
+        color: #122916;
+        border: none;
+        border-radius: 999px;
+        padding: 7px 13px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sp-mint-pill:hover {
+        background: #a9e5b2;
+      }
+
+      .sp-icon-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: #3d2c24;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+
+      .sp-icon-btn:hover {
+        background: #f3eae2;
+      }
+
+      /* Search Bar */
+      .sp-search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .sp-search-icon {
+        position: absolute;
+        left: 13px;
+        color: #4b423c;
+        pointer-events: none;
+      }
+
+      .sp-search {
+        width: 100%;
+        padding: 11px 12px 11px 38px;
+        border-radius: 14px;
+        border: 1.2px solid #7a6f67;
+        background: #fffbf6;
+        color: #1f1a17;
+        font-size: 0.84rem;
+        outline: none;
+      }
+
+      .sp-search:focus {
+        border-color: #d24e1d;
+      }
+
+      /* Category Chips */
+      .sp-chips {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        margin-bottom: 12px;
+        scrollbar-width: none;
+      }
+
+      .sp-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .sp-chip {
+        padding: 6px 13px;
+        border-radius: 9px;
+        border: 1px solid #8a7f77;
+        background: #fffbf6;
+        color: #1f1a17;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .sp-chip.active {
+        background: #beeec5;
+        border-color: transparent;
+        color: #122916;
+      }
+
+      /* Recipe Cards (#EAE6EE) */
+      .sp-recipe-list {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .sp-recipe-card {
+        background: #eae6ee;
+        border-radius: 18px;
+        padding: 11px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        cursor: pointer;
+        transition: transform 0.12s ease;
+      }
+
+      .sp-recipe-card:hover {
+        transform: translateY(-1px);
+      }
+
+      .sp-recipe-img {
+        width: 78px;
+        height: 78px;
+        border-radius: 14px;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #dcd6e2;
+      }
+
+      .sp-recipe-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sp-recipe-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1f1a17;
+        line-height: 1.3;
+        margin-bottom: 7px;
+      }
+
+      .sp-tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .sp-mini-tag {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #3a3330;
+        border: 1px solid #8a828f;
+        border-radius: 8px;
+        padding: 2px 9px;
+        background: transparent;
+      }
+
+      /* Meal Finder Quiz */
+      .sp-progress-bar {
+        display: flex;
+        gap: 4px;
+        margin: 6px 0 14px;
+      }
+
+      .sp-progress-fill {
+        height: 5px;
+        border-radius: 999px;
+        background: #d24e1d;
+        transition: width 0.2s ease;
+      }
+
+      .sp-progress-track {
+        height: 5px;
+        border-radius: 999px;
+        background: #beeec5;
+        flex: 1;
+      }
+
+      .sp-mood-card {
+        width: 100%;
+        text-align: left;
+        background: #f8efe9;
+        border: none;
+        border-radius: 16px;
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: background 0.12s ease, transform 0.1s ease;
+      }
+
+      .sp-mood-card:hover {
+        background: #f3e4da;
+        transform: translateY(-1px);
+      }
+
+      .sp-mood-title {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #1f1a17;
+        margin-bottom: 2px;
+      }
+
+      .sp-mood-sub {
+        font-size: 0.77rem;
+        color: #5d514a;
+      }
+
+      .sp-terracotta-btn {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #d24e1d;
+        color: #ffffff;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sp-terracotta-btn:hover {
+        background: #b84216;
+      }
+
+      /* Shopping List */
+      .sp-shop-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .sp-clear-btn {
+        border: none;
+        background: transparent;
+        color: #d24e1d;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .sp-shop-item {
+        background: #f8efe9;
+        border-radius: 16px;
+        padding: 11px 12px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 8px;
+      }
+
+      .sp-checkbox {
+        width: 19px;
+        height: 19px;
+        accent-color: #d24e1d;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .sp-shop-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sp-shop-name {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #1f1a17;
+      }
+
+      .sp-shop-name.checked {
+        text-decoration: line-through;
+        color: #8c7f77;
+      }
+
+      .sp-shop-from {
+        font-size: 0.72rem;
+        color: #d24e1d;
+        margin-top: 1px;
+      }
+
+      /* Meal Plan */
+      .sp-seg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid #7a6f67;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 12px 0 16px;
+      }
+
+      .sp-seg-btn {
+        padding: 8px 10px;
+        border: none;
+        background: transparent;
+        color: #1f1a17;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sp-seg-btn.active {
+        background: #beeec5;
+        color: #122916;
+      }
+
+      .sp-week-strip {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        margin: 12px 0 16px;
+        text-align: center;
+      }
+
+      .sp-day {
+        padding: 8px 4px;
+        border-radius: 12px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        color: #1f1a17;
+      }
+
+      .sp-day.active {
+        background: #d24e1d;
+        color: #ffffff;
+      }
+
+      .sp-day-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #d24e1d;
+      }
+
+      .sp-day.active .sp-day-dot {
+        background: #ffffff;
+      }
+
+      .sp-plan-card {
+        background: #eae6ee;
+        border-radius: 18px;
+        padding: 13px;
+        margin-bottom: 10px;
+      }
+
+      .sp-outline-btn {
+        width: 100%;
+        margin-top: 10px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid #7a6f67;
+        background: transparent;
+        color: #d24e1d;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Peach FAB */
+      .sp-fab {
+        position: absolute;
+        right: 16px;
+        bottom: 82px;
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        border: none;
+        background: #fcd8cc;
+        color: #3d1d12;
+        font-size: 1.4rem;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+        z-index: 10;
+      }
+
+      /* Bottom Navigation Bar */
+      .sp-navbar {
+        background: #f3eef7;
+        padding: 7px 6px 4px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        flex-shrink: 0;
+      }
+
+      .sp-nav-item {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 2px;
+        cursor: pointer;
+        color: #3f3834;
+        font-size: 0.69rem;
+        font-weight: 700;
+      }
+
+      .sp-nav-pill {
+        width: 52px;
+        height: 28px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 0.95rem;
+      }
+
+      .sp-nav-item.active .sp-nav-pill {
+        background: #beeec5;
+      }
+
+      .android-home-bar {
+        height: 16px;
+        background: #f3eef7;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .android-home-bar span {
+        width: 110px;
+        height: 4px;
+        border-radius: 999px;
+        background: #4b423c;
+      }
+
+      /* Detail / Timer Sheet */
+      .sp-sheet-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: none;
+        flex-direction: column;
+        justify-content: flex-end;
+        z-index: 25;
+      }
+
+      .sp-sheet-backdrop.open {
+        display: flex;
+      }
+
+      .sp-sheet {
+        background: #fffbf6;
+        border-radius: 24px 24px 0 0;
+        padding: 14px 16px 20px;
+        max-height: 82%;
+        overflow-y: auto;
+      }
+
+      .sp-toast {
+        position: absolute;
+        top: 76px;
+        left: 16px;
+        right: 16px;
+        background: #1f1a17;
+        color: #fffbf6;
+        font-size: 0.76rem;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 12px;
+        text-align: center;
+        z-index: 35;
+        display: none;
+      }
+
+      .sp-toast.show {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="section" style="padding: 40px 0 56px;">
+        <div class="container">
+          <div class="preview-layout">
+            <div class="preview-info">
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive Web Preview
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                <img src="images/apps/smartPlate.svg" alt="smartPlate logo" class="app-icon" />
+                <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">smartPlate</h1>
+              </div>
+              <p class="hero-lead" style="font-size: 1.02rem;">
+                Explore a live phone-sized web preview of my recipe discovery, meal planning, and shopping list app&mdash;powered live by TheMealDB API.
+              </p>
+
+              <ul class="preview-highlights">
+                <li><span class="hl-dot"></span><span>Browse &amp; search real recipes in <strong>Discover</strong> and tap any meal to add its ingredients to your list</span></li>
+                <li><span class="hl-dot"></span><span>Take the 3-step <strong>Meal Finder Quiz</strong> or tap <strong>Surprise Me</strong> for a random recipe</span></li>
+                <li><span class="hl-dot"></span><span>Check off items or clear checked ingredients in the <strong>Shopping List</strong></span></li>
+                <li><span class="hl-dot"></span><span>Switch days in the <strong>Meal Plan</strong> calendar and try the built-in <strong>Kitchen Timer</strong></span></li>
+              </ul>
+
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/smartPlate"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Android Repo &amp; APK
+                </a>
+                <a href="antigravityApps.html" class="btn btn-secondary">Back to Antigravity Apps</a>
+              </div>
+            </div>
+
+            <!-- Phone Frame -->
+            <div class="phone-stage">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="android-status">
+                    <span>5:29</span>
+                    <span class="camera-punch" aria-hidden="true"></span>
+                    <span>5G &nbsp; 81%</span>
+                  </div>
+
+                  <div class="sp-body" id="spBody"></div>
+
+                  <button type="button" class="sp-fab" id="spFab" style="display:none;" aria-label="Add">+</button>
+
+                  <div class="sp-sheet-backdrop" id="spSheetBackdrop">
+                    <div class="sp-sheet" id="spSheet"></div>
+                  </div>
+
+                  <div class="sp-toast" id="spToast"></div>
+
+                  <nav class="sp-navbar" aria-label="smartPlate navigation">
+                    <button type="button" class="sp-nav-item active" data-tab="discover">
+                      <span class="sp-nav-pill">🧭</span>
+                      <span>Discover</span>
+                    </button>
+                    <button type="button" class="sp-nav-item" data-tab="finder">
+                      <span class="sp-nav-pill">✨</span>
+                      <span>Meal Finder</span>
+                    </button>
+                    <button type="button" class="sp-nav-item" data-tab="shopping">
+                      <span class="sp-nav-pill">🛒</span>
+                      <span>Shopping</span>
+                    </button>
+                    <button type="button" class="sp-nav-item" data-tab="plan">
+                      <span class="sp-nav-pill">📅</span>
+                      <span>Meal Plan</span>
+                    </button>
+                  </nav>
+
+                  <div class="android-home-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+                Live TheMealDB API + interactive preview modeled after smartPlate
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      (function () {
+        const FALLBACK_RECIPES = [
+          {
+            idMeal: '53087',
+            strMeal: 'Acaraje black-eyed pea fritters with shrimp filling',
+            strCategory: 'Seafood',
+            strArea: 'Brazilian',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/ytpstt1511814614.jpg',
+            strInstructions: 'Soak black-eyed peas, blend with onion into a fluffy batter, fry until golden, and stuff with spiced shrimp filling.',
+            ingredients: ['250g Black-eyed peas', '200g Shrimp', '1 Onion', '2 tbsp Palm oil'],
+          },
+          {
+            idMeal: '53025',
+            strMeal: 'Adana kebab',
+            strCategory: 'Lamb',
+            strArea: 'Turkish',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/1529446352.jpg',
+            strInstructions: 'Mince lamb with red pepper flakes, sumac, and garlic. Shape onto flat skewers and grill over hot coals until charred.',
+            ingredients: ['500g Ground Lamb', '1 tbsp Aleppo Pepper', '2 cloves Garlic', '1 tsp Sumac'],
+          },
+          {
+            idMeal: '53076',
+            strMeal: 'Air Fryer Egg Rolls',
+            strCategory: 'Side',
+            strArea: 'Chinese',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/1529444830.jpg',
+            strInstructions: 'Stir-fry shredded cabbage, carrots, and ginger. Roll tightly in wrappers, brush with oil, and air-fry at 390°F for 10 minutes.',
+            ingredients: ['2 cups Shredded Cabbage', '1 Carrot', '8 Egg Roll Wrappers', '1 tbsp Soy Sauce'],
+          },
+          {
+            idMeal: '53077',
+            strMeal: 'Air fryer patatas bravas',
+            strCategory: 'Vegetarian',
+            strArea: 'Spanish',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/uuxwvq1483907861.jpg',
+            strInstructions: 'Toss cubed potatoes with olive oil and smoked paprika, air-fry until crispy, and serve with spicy tomato bravas sauce.',
+            ingredients: ['600g Potatoes', '2 tbsp Olive Oil', '1 tsp Smoked Paprika', '200g Tomato Passata'],
+          },
+          {
+            idMeal: '52874',
+            strMeal: 'Beef and Mustard Pie',
+            strCategory: 'Beef',
+            strArea: 'British',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/sytuqu1511553755.jpg',
+            strInstructions: 'Braise diced beef with onions, mustard, and stock until tender, then bake under a golden puff pastry crust.',
+            ingredients: ['1kg Beef Chuck', '2 tbsp Wholegrain Mustard', '400ml Beef Stock', '1 sheet Puff Pastry'],
+          },
+          {
+            idMeal: '52772',
+            strMeal: 'Teriyaki Chicken Casserole',
+            strCategory: 'Chicken',
+            strArea: 'Japanese',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/wvpsxx1468256321.jpg',
+            strInstructions: 'Simmer soy sauce, mirin, brown sugar, and ginger into a glossy glaze; toss with seared chicken, broccoli, and steamed rice.',
+            ingredients: ['500g Chicken Thighs', '1/2 cup Soy Sauce', '2 tbsp Brown Sugar', '2 cups Broccoli'],
+          },
+          {
+            idMeal: '52777',
+            strMeal: 'Mediterranean Pasta Salad',
+            strCategory: 'Pasta',
+            strArea: 'Italian',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/wvqpwt1468339226.jpg',
+            strInstructions: 'Toss al dente pasta with cherry tomatoes, mozzarella pearls, olives, fresh basil, and a lemon-oregano vinaigrette.',
+            ingredients: ['300g Fusilli Pasta', '200g Cherry Tomatoes', '150g Mozzarella', '3 tbsp Olive Oil'],
+          },
+          {
+            idMeal: '52893',
+            strMeal: 'Apple & Blackberry Crumble',
+            strCategory: 'Dessert',
+            strArea: 'British',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/xvsurr1511719182.jpg',
+            strInstructions: 'Layer spiced apples and blackberries in a baking dish, top with buttery oat crumble, and bake until bubbling and golden.',
+            ingredients: ['4 Apples', '150g Blackberries', '120g Plain Flour', '75g Butter'],
+          },
+          {
+            idMeal: '52965',
+            strMeal: 'Breakfast Potatoes',
+            strCategory: 'Breakfast',
+            strArea: 'American',
+            strMealThumb: 'https://www.themealdb.com/images/media/meals/1550441882.jpg',
+            strInstructions: 'Roast diced Yukon gold potatoes with bell peppers, onions, paprika, and garlic until crispy on the outside.',
+            ingredients: ['500g Potatoes', '1 Bell Pepper', '1 Onion', '1 tsp Paprika'],
+          },
+        ];
+
+        const CATEGORIES = ['All', 'Beef', 'Breakfast', 'Chicken', 'Dessert', 'Seafood'];
+
+        const state = {
+          tab: 'discover',
+          category: 'All',
+          query: '',
+          recipes: [...FALLBACK_RECIPES],
+          quizStep: 1,
+          quizMood: null,
+          quizCategory: '',
+          quizArea: '',
+          quizResults: [],
+          quizNote: '',
+          quizLoading: false,
+          shopping: [
+            { id: 1, text: 'Splash Water', from: 'Beef Dumpling Stew', checked: false },
+            { id: 2, text: '60g Suet', from: 'Beef Dumpling Stew', checked: false },
+            { id: 3, text: '1 tsp Baking Powder', from: 'Beef Dumpling Stew', checked: false },
+            { id: 4, text: '125g Plain Flour', from: 'Beef Dumpling Stew', checked: false },
+            { id: 5, text: '3 tblsp chopped Parsley', from: 'Beef Dumpling Stew', checked: false },
+            { id: 6, text: '500g Beef Stock', from: 'Beef Dumpling Stew', checked: true },
+            { id: 7, text: '150ml Red Wine', from: 'Beef Dumpling Stew', checked: true },
+          ],
+          planView: 'weekly',
+          selectedDay: 27,
+          mealsByDay: {
+            27: [{ id: 1, slot: 'SNACK', title: 'Air fryer patatas bravas', thumb: FALLBACK_RECIPES[3].strMealThumb }],
+            31: [{ id: 2, slot: 'DINNER', title: 'Adana kebab', thumb: FALLBACK_RECIPES[1].strMealThumb }],
+          },
+          timerSeconds: 300,
+          timerRunning: false,
+          timerHandle: null,
+        };
+
+        const bodyEl = document.getElementById('spBody');
+        const fabEl = document.getElementById('spFab');
+        const navBtns = document.querySelectorAll('.sp-nav-item');
+        const backdropEl = document.getElementById('spSheetBackdrop');
+        const sheetEl = document.getElementById('spSheet');
+        const toastEl = document.getElementById('spToast');
+        let toastTimer = null;
+
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
+
+        function extractIngredients(meal) {
+          if (meal.ingredients) return meal.ingredients;
+          const out = [];
+          for (let i = 1; i <= 10; i++) {
+            const ing = meal['strIngredient' + i];
+            const meas = meal['strMeasure' + i];
+            if (ing && ing.trim()) out.push(`${(meas || '').trim()} ${ing.trim()}`.trim());
+          }
+          return out.length ? out : ['See recipe instructions'];
+        }
+
+        async function fetchRecipes(query, category) {
+          try {
+            let url = 'https://www.themealdb.com/api/json/v1/1/search.php?f=a';
+            if (query.trim()) {
+              url = `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(query.trim())}`;
+            } else if (category !== 'All') {
+              url = `https://www.themealdb.com/api/json/v1/1/filter.php?c=${encodeURIComponent(category)}`;
+            }
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data && Array.isArray(data.meals) && data.meals.length) {
+              state.recipes = data.meals.slice(0, 10).map((m) => ({
+                ...m,
+                strCategory: m.strCategory || (category !== 'All' ? category : 'Recipe'),
+                strArea: m.strArea || '',
+              }));
+              render();
+            }
+          } catch {
+            // Keep fallback recipes if offline
+          }
+        }
+
+        async function runMealFinderSearch() {
+          state.quizStep = 4;
+          state.quizLoading = true;
+          state.quizResults = [];
+          state.quizNote = '';
+          render();
+
+          const targetCat = state.quizCategory || (state.quizMood ? state.quizMood.cat : '');
+          const targetArea = state.quizArea;
+
+          try {
+            let catMeals = null;
+            let areaMeals = null;
+
+            if (targetCat) {
+              const r = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${encodeURIComponent(targetCat)}`);
+              const d = await r.json();
+              if (d && Array.isArray(d.meals)) catMeals = d.meals;
+            }
+            if (targetArea) {
+              const r = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?a=${encodeURIComponent(targetArea)}`);
+              const d = await r.json();
+              if (d && Array.isArray(d.meals)) areaMeals = d.meals;
+            }
+
+            let combined = [];
+            if (catMeals && areaMeals) {
+              const areaIds = new Set(areaMeals.map((m) => m.idMeal));
+              combined = catMeals.filter((m) => areaIds.has(m.idMeal));
+              if (!combined.length) {
+                state.quizNote = `No exact ${targetCat} + ${targetArea} overlap — showing ${targetArea} recipes.`;
+                combined = areaMeals.slice(0, 8);
+              }
+            } else if (catMeals) {
+              combined = catMeals.slice(0, 8);
+            } else if (areaMeals) {
+              combined = areaMeals.slice(0, 8);
+            } else {
+              const r = await fetch('https://www.themealdb.com/api/json/v1/1/search.php?f=b');
+              const d = await r.json();
+              combined = d && Array.isArray(d.meals) ? d.meals.slice(0, 8) : [...FALLBACK_RECIPES];
+            }
+
+            state.quizResults = combined.map((m) => ({
+              ...m,
+              strCategory: m.strCategory || targetCat || 'Recipe',
+              strArea: m.strArea || targetArea || '',
+            }));
+          } catch {
+            // Filter local catalog by chosen category/area so results still reflect quiz choices
+            let local = FALLBACK_RECIPES.filter((m) => {
+              if (targetCat && m.strCategory.toLowerCase() !== targetCat.toLowerCase()) return false;
+              if (targetArea && m.strArea.toLowerCase() !== targetArea.toLowerCase()) return false;
+              return true;
+            });
+            if (!local.length && targetCat) {
+              local = FALLBACK_RECIPES.filter((m) => m.strCategory.toLowerCase() === targetCat.toLowerCase());
+            }
+            if (!local.length && targetArea) {
+              local = FALLBACK_RECIPES.filter((m) => m.strArea.toLowerCase() === targetArea.toLowerCase());
+            }
+            state.quizResults = local.length ? local : [...FALLBACK_RECIPES];
+          } finally {
+            state.quizLoading = false;
+            render();
+          }
+        }
+
+        function setTab(tab) {
+          state.tab = tab;
+          navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+          fabEl.style.display = tab === 'shopping' || tab === 'plan' ? 'grid' : 'none';
+          render();
+        }
+
+        function openRecipeSheet(meal) {
+          const ings = extractIngredients(meal);
+          sheetEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:0.95rem;">${meal.strMeal}</strong>
+              <button type="button" class="sp-icon-btn" id="spCloseSheet" style="font-size:1.2rem;">&times;</button>
+            </div>
+            <img src="${meal.strMealThumb}" alt="${meal.strMeal}" style="width:100%;height:150px;object-fit:cover;border-radius:14px;margin-bottom:10px;" />
+            <div style="font-size:0.74rem;font-weight:700;color:#d24e1d;text-transform:uppercase;margin-bottom:5px;">Ingredients</div>
+            <ul style="margin:0 0 12px;padding-left:18px;font-size:0.8rem;color:#3d342f;line-height:1.55;">
+              ${ings.slice(0, 6).map((i) => `<li>${i}</li>`).join('')}
+            </ul>
+            ${
+              meal.strInstructions
+                ? `<div style="font-size:0.74rem;font-weight:700;color:#d24e1d;text-transform:uppercase;margin-bottom:4px;">Instructions</div>
+                   <p style="font-size:0.78rem;color:#4b423c;line-height:1.5;margin:0 0 14px;">${meal.strInstructions.slice(0, 260)}${meal.strInstructions.length > 260 ? '...' : ''}</p>`
+                : ''
+            }
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" class="sp-mint-pill" style="justify-content:center;padding:10px;" id="spAddIngsBtn">+ Shopping List</button>
+              <button type="button" class="sp-terracotta-btn" style="padding:10px;font-size:0.78rem;" id="spScheduleBtn">Schedule Meal</button>
+            </div>
+          `;
+          backdropEl.classList.add('open');
+
+          document.getElementById('spAddIngsBtn').addEventListener('click', () => {
+            ings.slice(0, 4).forEach((text) => {
+              state.shopping.unshift({ id: Date.now() + Math.random(), text, from: meal.strMeal, checked: false });
+            });
+            backdropEl.classList.remove('open');
+            showToast(`Added ingredients from ${meal.strMeal}`);
+          });
+
+          document.getElementById('spScheduleBtn').addEventListener('click', () => {
+            if (!state.mealsByDay[state.selectedDay]) state.mealsByDay[state.selectedDay] = [];
+            state.mealsByDay[state.selectedDay].push({
+              id: Date.now(),
+              slot: 'DINNER',
+              title: meal.strMeal,
+              thumb: meal.strMealThumb,
+            });
+            backdropEl.classList.remove('open');
+            showToast(`Scheduled for Dec ${state.selectedDay}`);
+          });
+        }
+
+        function openTimerSheet() {
+          const mins = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+          const secs = String(state.timerSeconds % 60).padStart(2, '0');
+          sheetEl.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <strong style="font-size:0.95rem;">Kitchen Timer</strong>
+              <button type="button" class="sp-icon-btn" id="spCloseSheet" style="font-size:1.2rem;">&times;</button>
+            </div>
+            <div id="spTimerDisplay" style="font-size:2.4rem;font-weight:800;text-align:center;color:#d24e1d;font-family:var(--font-mono);margin:8px 0 14px;">${mins}:${secs}</div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px;">
+              <button type="button" class="sp-chip" data-preset="300">5 min</button>
+              <button type="button" class="sp-chip" data-preset="600">10 min</button>
+              <button type="button" class="sp-chip" data-preset="900">15 min</button>
+            </div>
+            <button type="button" class="sp-terracotta-btn" id="spToggleTimer">${state.timerRunning ? 'Pause Timer' : 'Start Timer'}</button>
+          `;
+          backdropEl.classList.add('open');
+
+          sheetEl.querySelectorAll('[data-preset]').forEach((b) => {
+            b.addEventListener('click', () => {
+              state.timerSeconds = parseInt(b.dataset.preset, 10);
+              openTimerSheet();
+            });
+          });
+
+          document.getElementById('spToggleTimer').addEventListener('click', () => {
+            if (state.timerRunning) {
+              clearInterval(state.timerHandle);
+              state.timerRunning = false;
+            } else {
+              state.timerRunning = true;
+              state.timerHandle = setInterval(() => {
+                if (state.timerSeconds > 0) state.timerSeconds--;
+                const disp = document.getElementById('spTimerDisplay');
+                if (disp) {
+                  disp.textContent = `${String(Math.floor(state.timerSeconds / 60)).padStart(2, '0')}:${String(state.timerSeconds % 60).padStart(2, '0')}`;
+                }
+              }, 1000);
+            }
+            openTimerSheet();
+          });
+        }
+
+        function render() {
+          if (state.tab === 'discover') {
+            bodyEl.innerHTML = `
+              <div class="sp-topbar">
+                <div class="sp-brand">
+                  <span style="color:#d24e1d;font-size:1.15rem;">🍴</span>
+                  <span>smartPlate</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" class="sp-mint-pill" id="spHelpPickBtn">✨ Help Me Pick</button>
+                  <button type="button" class="sp-icon-btn" id="spTimerBtn" title="Kitchen Timer" aria-label="Kitchen Timer">⏱️</button>
+                </div>
+              </div>
+
+              <div class="sp-search-wrap">
+                <svg class="sp-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="spSearchInput" class="sp-search" value="${state.query}" placeholder="Search recipes (e.g., Pasta, Curry, Cake)..." />
+              </div>
+
+              <div class="sp-chips">
+                ${CATEGORIES.map(
+                  (c) => `<button type="button" class="sp-chip${state.category === c ? ' active' : ''}" data-cat="${c}">${c}</button>`
+                ).join('')}
+              </div>
+
+              <div class="sp-recipe-list">
+                ${state.recipes
+                  .map(
+                    (m, idx) => `
+                    <div class="sp-recipe-card" data-recipe-idx="${idx}">
+                      <img src="${m.strMealThumb}" alt="${m.strMeal}" class="sp-recipe-img" />
+                      <div class="sp-recipe-info">
+                        <div class="sp-recipe-title">${m.strMeal}</div>
+                        <div class="sp-tag-row">
+                          ${m.strCategory ? `<span class="sp-mini-tag">${m.strCategory}</span>` : ''}
+                          ${m.strArea ? `<span class="sp-mini-tag">${m.strArea}</span>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>
+            `;
+          } else if (state.tab === 'finder') {
+            const moods = [
+              { id: 'comfort', title: 'Comfort & Hearty', sub: 'Warm, filling & cozy classics', cat: 'Beef' },
+              { id: 'fresh', title: 'Light & Fresh', sub: 'Crisp, vibrant & wholesome', cat: 'Vegetarian' },
+              { id: 'savory', title: 'Quick & Savory', sub: 'Everyday favorites with punchy flavor', cat: 'Chicken' },
+              { id: 'seafood', title: 'Ocean & Seafood', sub: 'Fish, shrimp & coastal flavors', cat: 'Seafood' },
+              { id: 'sweet', title: 'Sweet Tooth', sub: 'Desserts, bakes & indulgent treats', cat: 'Dessert' },
+            ];
+            const quizCats = ['Beef', 'Chicken', 'Pasta', 'Seafood', 'Vegetarian', 'Breakfast', 'Dessert', 'Lamb', 'Side'];
+            const quizAreas = ['Italian', 'Mexican', 'Chinese', 'Turkish', 'Spanish', 'Japanese', 'Indian', 'American', 'French', 'British'];
+
+            let stepHtml = '';
+            if (state.quizStep === 1) {
+              stepHtml = `
+                <div style="font-size:0.78rem;font-weight:700;color:#d24e1d;">Step 1 of 3</div>
+                <div class="sp-progress-bar">
+                  <div class="sp-progress-fill" style="width:33%"></div>
+                  <div class="sp-progress-track"></div>
+                </div>
+                <h2 style="font-size:1.18rem;font-weight:800;margin:0 0 4px;">What are you craving right now?</h2>
+                <p style="font-size:0.8rem;color:#5d514a;margin:0 0 14px;">Pick a mood to guide your recipe matches.</p>
+                ${moods
+                  .map(
+                    (m) => `
+                    <button type="button" class="sp-mood-card" data-mood-id="${m.id}" data-mood-title="${m.title}" data-mood-cat="${m.cat}">
+                      <div class="sp-mood-title">${m.title}</div>
+                      <div class="sp-mood-sub">${m.sub}</div>
+                    </button>
+                  `
+                  )
+                  .join('')}
+                <button type="button" class="sp-terracotta-btn" id="spSkipMood" style="margin-top:8px;">Skip Mood</button>
+              `;
+            } else if (state.quizStep === 2) {
+              stepHtml = `
+                <div style="font-size:0.78rem;font-weight:700;color:#d24e1d;">Step 2 of 3</div>
+                <div class="sp-progress-bar">
+                  <div class="sp-progress-fill" style="width:66%"></div>
+                  <div class="sp-progress-track"></div>
+                </div>
+                <h2 style="font-size:1.16rem;font-weight:800;margin:0 0 4px;">Pick a meal category</h2>
+                <p style="font-size:0.8rem;color:#5d514a;margin:0 0 14px;">${
+                  state.quizMood ? `Mood: <strong>${state.quizMood.title}</strong> — narrow it down or skip.` : 'Choose a main ingredient or dish type.'
+                }</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+                  ${quizCats
+                    .map(
+                      (c) => `<button type="button" class="sp-chip${state.quizCategory === c ? ' active' : ''}" data-qcat="${c}">${c}</button>`
+                    )
+                    .join('')}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+                  <button type="button" class="sp-outline-btn" id="spQuizBack" style="margin-top:0;">← Back</button>
+                  <button type="button" class="sp-terracotta-btn" id="spSkipCat">${state.quizCategory ? 'Next Step →' : 'Skip Category'}</button>
+                </div>
+              `;
+            } else if (state.quizStep === 3) {
+              stepHtml = `
+                <div style="font-size:0.78rem;font-weight:700;color:#d24e1d;">Step 3 of 3</div>
+                <div class="sp-progress-bar">
+                  <div class="sp-progress-fill" style="width:100%"></div>
+                </div>
+                <h2 style="font-size:1.16rem;font-weight:800;margin:0 0 4px;">Any favorite cuisine?</h2>
+                <p style="font-size:0.8rem;color:#5d514a;margin:0 0 14px;">Pick a regional cuisine or see all matching recipes.</p>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+                  ${quizAreas
+                    .map(
+                      (a) => `<button type="button" class="sp-chip${state.quizArea === a ? ' active' : ''}" data-qarea="${a}">${a}</button>`
+                    )
+                    .join('')}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+                  <button type="button" class="sp-outline-btn" id="spQuizBack" style="margin-top:0;">← Back</button>
+                  <button type="button" class="sp-terracotta-btn" id="spFinishQuiz">Find Matches →</button>
+                </div>
+              `;
+            } else {
+              const pills = [
+                state.quizMood ? state.quizMood.title : null,
+                state.quizCategory || null,
+                state.quizArea || null,
+              ].filter(Boolean);
+              stepHtml = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.96rem;">Your Recipe Matches</strong>
+                  <button type="button" class="sp-clear-btn" id="spRetakeQuiz">↻ Retake Quiz</button>
+                </div>
+                ${
+                  pills.length
+                    ? `<div class="sp-tag-row" style="margin-bottom:12px;">${pills.map((p) => `<span class="sp-chip active" style="padding:3px 10px;font-size:0.7rem;">${p}</span>`).join('')}</div>`
+                    : ''
+                }
+                ${
+                  state.quizNote
+                    ? `<div style="font-size:0.74rem;color:#5d514a;background:#f8efe9;padding:8px 10px;border-radius:10px;margin-bottom:10px;">${state.quizNote}</div>`
+                    : ''
+                }
+                ${
+                  state.quizLoading
+                    ? `<div style="text-align:center;color:#5d514a;font-size:0.84rem;padding:42px 12px;">Finding delicious matches...</div>`
+                    : `<div class="sp-recipe-list">
+                        ${state.quizResults
+                          .map(
+                            (m, idx) => `
+                            <div class="sp-recipe-card" data-qres-idx="${idx}">
+                              <img src="${m.strMealThumb}" alt="${m.strMeal}" class="sp-recipe-img" />
+                              <div class="sp-recipe-info">
+                                <div class="sp-recipe-title">${m.strMeal}</div>
+                                <div class="sp-tag-row">
+                                  ${m.strCategory ? `<span class="sp-mini-tag">${m.strCategory}</span>` : ''}
+                                  ${m.strArea ? `<span class="sp-mini-tag">${m.strArea}</span>` : ''}
+                                </div>
+                              </div>
+                            </div>
+                          `
+                          )
+                          .join('')}
+                      </div>`
+                }
+              `;
+            }
+
+            bodyEl.innerHTML = `
+              <div class="sp-topbar" style="margin-bottom:8px;">
+                <strong style="font-size:1.1rem;">Meal Finder Quiz</strong>
+                <button type="button" class="sp-mint-pill" id="spSurpriseBtn">🎲 Surprise Me</button>
+              </div>
+              ${stepHtml}
+            `;
+          } else if (state.tab === 'shopping') {
+            const remaining = state.shopping.filter((i) => !i.checked).length;
+            const checked = state.shopping.length - remaining;
+            bodyEl.innerHTML = `
+              <div class="sp-shop-head">
+                <div>
+                  <h2 style="font-size:1.18rem;font-weight:800;margin:0;">Shopping List</h2>
+                  <div style="font-size:0.74rem;color:#5d514a;margin-top:2px;">${remaining} remaining &middot; ${checked} checked</div>
+                </div>
+                <button type="button" class="sp-clear-btn" id="spClearChecked">🗑 Clear Checked</button>
+              </div>
+              <div style="padding-bottom:64px;">
+                ${state.shopping
+                  .map(
+                    (item) => `
+                    <div class="sp-shop-item">
+                      <input type="checkbox" class="sp-checkbox" data-toggle-item="${item.id}" ${item.checked ? 'checked' : ''} />
+                      <div class="sp-shop-text">
+                        <div class="sp-shop-name${item.checked ? ' checked' : ''}">${item.text}</div>
+                        <div class="sp-shop-from">From: ${item.from}</div>
+                      </div>
+                      <button type="button" class="sp-icon-btn" data-del-item="${item.id}" aria-label="Delete">🗑</button>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>
+            `;
+          } else if (state.tab === 'plan') {
+            const weekDays = [
+              { lbl: 'Sun', num: 27, label: 'Sunday, Dec 27' },
+              { lbl: 'Mon', num: 28, label: 'Monday, Dec 28' },
+              { lbl: 'Tue', num: 29, label: 'Tuesday, Dec 29' },
+              { lbl: 'Wed', num: 30, label: 'Wednesday, Dec 30' },
+              { lbl: 'Thu', num: 31, label: 'Thursday, Dec 31' },
+              { lbl: 'Fri', num: 1, label: 'Friday, Jan 1' },
+              { lbl: 'Sat', num: 2, label: 'Saturday, Jan 2' },
+            ];
+            const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const activeDayObj = weekDays.find((d) => d.num === state.selectedDay) || {
+              num: state.selectedDay,
+              label: `December ${state.selectedDay}, 2026`,
+            };
+            const dayMeals = state.mealsByDay[state.selectedDay] || [];
+
+            let calendarHtml = '';
+            if (state.planView === 'weekly') {
+              calendarHtml = `
+                <div class="sp-week-strip">
+                  ${weekDays
+                    .map((d) => {
+                      const hasMeals = (state.mealsByDay[d.num] || []).length > 0;
+                      return `<button type="button" class="sp-day${state.selectedDay === d.num ? ' active' : ''}" data-day="${d.num}">
+                        <span style="font-size:0.68rem;opacity:0.8;">${d.lbl}</span>
+                        <span style="font-size:0.86rem;font-weight:800;">${d.num}</span>
+                        <span class="sp-day-dot" style="opacity:${hasMeals ? 1 : 0}"></span>
+                      </button>`;
+                    })
+                    .join('')}
+                </div>
+              `;
+            } else {
+              // December 2026 starts on Tuesday (index 2) and has 31 days
+              const blanks = Array(2).fill('<div></div>').join('');
+              const monthCells = Array.from({ length: 31 }, (_, i) => {
+                const dayNum = i + 1;
+                const hasMeals = (state.mealsByDay[dayNum] || []).length > 0;
+                return `<button type="button" class="sp-day${state.selectedDay === dayNum ? ' active' : ''}" data-day="${dayNum}" style="padding:6px 2px;">
+                  <span style="font-size:0.78rem;font-weight:700;">${dayNum}</span>
+                  <span class="sp-day-dot" style="opacity:${hasMeals ? 1 : 0}"></span>
+                </button>`;
+              }).join('');
+              calendarHtml = `
+                <div class="sp-week-strip" style="margin-bottom:4px;">
+                  ${weekdayNames.map((w) => `<div style="font-size:0.66rem;font-weight:700;color:#7a6f67;">${w}</div>`).join('')}
+                </div>
+                <div class="sp-week-strip" style="margin-top:0;row-gap:4px;">
+                  ${blanks}${monthCells}
+                </div>
+              `;
+            }
+
+            bodyEl.innerHTML = `
+              <h2 style="font-size:1.18rem;font-weight:800;margin:0;">Meal Plan</h2>
+              <div class="sp-seg">
+                <button type="button" class="sp-seg-btn${state.planView === 'weekly' ? ' active' : ''}" data-pview="weekly">${state.planView === 'weekly' ? '✓ ' : ''}Weekly</button>
+                <button type="button" class="sp-seg-btn${state.planView === 'monthly' ? ' active' : ''}" data-pview="monthly">${state.planView === 'monthly' ? '✓ ' : ''}Monthly</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.9rem;padding:0 6px;">
+                <span>‹</span>
+                <span>December 2026</span>
+                <span>›</span>
+              </div>
+              ${calendarHtml}
+              <h3 style="font-size:1rem;font-weight:800;margin:0 0 10px;">${activeDayObj.label}</h3>
+              ${
+                dayMeals.length
+                  ? dayMeals
+                      .map(
+                        (m) => `
+                        <div class="sp-plan-card">
+                          <div style="display:flex;align-items:center;gap:12px;">
+                            <img src="${m.thumb}" alt="${m.title}" style="width:54px;height:54px;border-radius:12px;object-fit:cover;" />
+                            <div style="flex:1;min-width:0;">
+                              <div style="font-size:0.68rem;font-weight:800;color:#d24e1d;">${m.slot}</div>
+                              <div style="font-size:0.9rem;font-weight:700;">${m.title}</div>
+                            </div>
+                            <button type="button" class="sp-icon-btn" data-del-meal="${m.id}" aria-label="Remove">🗑</button>
+                          </div>
+                          <button type="button" class="sp-outline-btn" data-cal-meal="${m.title}">📅 Add to Device Calendar</button>
+                        </div>
+                      `
+                      )
+                      .join('')
+                  : `<div style="text-align:center;color:#7a6f67;font-size:0.82rem;padding:28px 12px;background:#f8efe9;border-radius:16px;">No meals scheduled for ${activeDayObj.label}. Tap + to add one!</div>`
+              }
+            `;
+          }
+        }
+
+        navBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+        fabEl.addEventListener('click', () => {
+          if (state.tab === 'shopping') {
+            state.shopping.unshift({ id: Date.now(), text: 'Fresh Basil (custom item)', from: 'Added manually', checked: false });
+            render();
+            showToast('Added item to Shopping List');
+          } else if (state.tab === 'plan') {
+            if (!state.mealsByDay[state.selectedDay]) state.mealsByDay[state.selectedDay] = [];
+            state.mealsByDay[state.selectedDay].push({
+              id: Date.now(),
+              slot: 'DINNER',
+              title: FALLBACK_RECIPES[1].strMeal,
+              thumb: FALLBACK_RECIPES[1].strMealThumb,
+            });
+            render();
+            showToast(`Added Adana kebab to Dec ${state.selectedDay}`);
+          }
+        });
+
+        let searchTimer = null;
+        bodyEl.addEventListener('input', (e) => {
+          if (e.target.id === 'spSearchInput') {
+            state.query = e.target.value;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => fetchRecipes(state.query, state.category), 350);
+          }
+        });
+
+        bodyEl.addEventListener('click', async (e) => {
+          if (e.target.id === 'spHelpPickBtn') {
+            setTab('finder');
+            return;
+          }
+          if (e.target.id === 'spTimerBtn') {
+            openTimerSheet();
+            return;
+          }
+          const catBtn = e.target.closest('[data-cat]');
+          if (catBtn) {
+            state.category = catBtn.dataset.cat;
+            state.query = '';
+            render();
+            fetchRecipes('', state.category);
+            return;
+          }
+          const recCard = e.target.closest('[data-recipe-idx]');
+          if (recCard) {
+            const meal = state.recipes[parseInt(recCard.dataset.recipeIdx, 10)];
+            if (meal) openRecipeSheet(meal);
+            return;
+          }
+          const moodBtn = e.target.closest('[data-mood-id]');
+          if (moodBtn) {
+            state.quizMood = {
+              id: moodBtn.dataset.moodId,
+              title: moodBtn.dataset.moodTitle,
+              cat: moodBtn.dataset.moodCat,
+            };
+            state.quizCategory = moodBtn.dataset.moodCat;
+            state.quizStep = 2;
+            render();
+            return;
+          }
+          if (e.target.id === 'spSkipMood') {
+            state.quizMood = null;
+            state.quizCategory = '';
+            state.quizStep = 2;
+            render();
+            return;
+          }
+          const qcatBtn = e.target.closest('[data-qcat]');
+          if (qcatBtn) {
+            state.quizCategory = state.quizCategory === qcatBtn.dataset.qcat ? '' : qcatBtn.dataset.qcat;
+            render();
+            return;
+          }
+          if (e.target.id === 'spSkipCat') {
+            if (!state.quizCategory) state.quizCategory = '';
+            state.quizStep = 3;
+            render();
+            return;
+          }
+          const qareaBtn = e.target.closest('[data-qarea]');
+          if (qareaBtn) {
+            state.quizArea = state.quizArea === qareaBtn.dataset.qarea ? '' : qareaBtn.dataset.qarea;
+            render();
+            return;
+          }
+          if (e.target.id === 'spQuizBack') {
+            state.quizStep = Math.max(1, state.quizStep - 1);
+            render();
+            return;
+          }
+          if (e.target.id === 'spFinishQuiz') {
+            runMealFinderSearch();
+            return;
+          }
+          if (e.target.id === 'spRetakeQuiz') {
+            state.quizStep = 1;
+            state.quizMood = null;
+            state.quizCategory = '';
+            state.quizArea = '';
+            state.quizResults = [];
+            render();
+            return;
+          }
+          const qresCard = e.target.closest('[data-qres-idx]');
+          if (qresCard) {
+            const meal = state.quizResults[parseInt(qresCard.dataset.qresIdx, 10)];
+            if (meal) {
+              try {
+                const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${encodeURIComponent(meal.idMeal)}`);
+                const d = await res.json();
+                if (d && d.meals && d.meals[0]) {
+                  openRecipeSheet(d.meals[0]);
+                  return;
+                }
+              } catch {}
+              openRecipeSheet(meal);
+            }
+            return;
+          }
+          if (e.target.id === 'spSurpriseBtn') {
+            try {
+              const res = await fetch('https://www.themealdb.com/api/json/v1/1/random.php');
+              const data = await res.json();
+              if (data.meals && data.meals[0]) {
+                openRecipeSheet(data.meals[0]);
+                return;
+              }
+            } catch {}
+            openRecipeSheet(FALLBACK_RECIPES[Math.floor(Math.random() * FALLBACK_RECIPES.length)]);
+            return;
+          }
+          if (e.target.id === 'spClearChecked') {
+            state.shopping = state.shopping.filter((i) => !i.checked);
+            render();
+            showToast('Cleared checked items');
+            return;
+          }
+          const toggleBox = e.target.closest('[data-toggle-item]');
+          if (toggleBox) {
+            const item = state.shopping.find((i) => String(i.id) === toggleBox.dataset.toggleItem);
+            if (item) {
+              item.checked = !item.checked;
+              render();
+            }
+            return;
+          }
+          const delItem = e.target.closest('[data-del-item]');
+          if (delItem) {
+            state.shopping = state.shopping.filter((i) => String(i.id) !== delItem.dataset.delItem);
+            render();
+            return;
+          }
+          const pview = e.target.closest('[data-pview]');
+          if (pview) {
+            state.planView = pview.dataset.pview;
+            render();
+            return;
+          }
+          const dayBtn = e.target.closest('[data-day]');
+          if (dayBtn) {
+            state.selectedDay = parseInt(dayBtn.dataset.day, 10);
+            render();
+            return;
+          }
+          const delMeal = e.target.closest('[data-del-meal]');
+          if (delMeal) {
+            state.mealsByDay[state.selectedDay] = (state.mealsByDay[state.selectedDay] || []).filter(
+              (m) => String(m.id) !== delMeal.dataset.delMeal
+            );
+            render();
+            return;
+          }
+          const calBtn = e.target.closest('[data-cal-meal]');
+          if (calBtn) {
+            showToast(`Opens Calendar intent for "${calBtn.dataset.calMeal}"`);
+          }
+        });
+
+        backdropEl.addEventListener('click', (e) => {
+          if (e.target === backdropEl || e.target.id === 'spCloseSheet') {
+            backdropEl.classList.remove('open');
+          }
+        });
+
+        render();
+        fetchRecipes('', 'All');
+      })();
+    </script>
+  </body>
+</html>

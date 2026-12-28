@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mathPro — Interactive Phone Preview</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>(function(){var t=localStorage.getItem('site-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+    <style>
+      .preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 48px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 32px;
+        }
+      }
+
+      .preview-info {
+        max-width: 460px;
+      }
+
+      .preview-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-highlights .hl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 8px;
+      }
+
+      /* Android Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .phone-bezel {
+        width: 382px;
+        max-width: calc(100vw - 24px);
+        background: #141824;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.28),
+          0 0 0 2px #2b3248,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 750px;
+        max-height: 84vh;
+        background: #f6f8ff;
+        border-radius: 34px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #1b1f3b;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        position: relative;
+      }
+
+      /* Android Status Bar */
+      .android-status {
+        height: 30px;
+        background: #ffffff;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1b1f3b;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .camera-punch {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #141824;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      /* mathPro Top App Bar */
+      .mp-topbar {
+        background: #ffffff;
+        padding: 6px 14px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+
+      .mp-top-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mp-top-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #5b4cff;
+        display: grid;
+        place-items: center;
+        font-size: 0.95rem;
+        position: relative;
+      }
+
+      .mp-top-crown {
+        position: absolute;
+        top: -5px;
+        right: -3px;
+        font-size: 0.62rem;
+      }
+
+      .mp-brand-name {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #5b4cff;
+        letter-spacing: -0.02em;
+      }
+
+      .mp-grade-pill {
+        background: #eceaff;
+        color: #5b4cff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+
+      .mp-top-right {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .mp-icon-btn {
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #5b4cff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+
+      .mp-icon-btn:hover {
+        background: #f0f3fc;
+      }
+
+      /* Scrollable Screen Body */
+      .mp-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 14px 18px;
+        scrollbar-width: thin;
+      }
+
+      /* Home Racer Card */
+      .mp-racer-card {
+        background: linear-gradient(135deg, #4b3cf5 0%, #6d5cff 55%, #8a64ff 100%);
+        color: #ffffff;
+        border-radius: 22px;
+        padding: 15px;
+        margin-bottom: 14px;
+        box-shadow: 0 10px 24px rgba(91, 76, 255, 0.24);
+      }
+
+      .mp-racer-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .mp-racer-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.16);
+        border: 2px solid #ffffff;
+        display: grid;
+        place-items: center;
+        font-size: 1.55rem;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .mp-racer-crown {
+        position: absolute;
+        top: -8px;
+        right: -2px;
+        font-size: 0.95rem;
+      }
+
+      .mp-racer-car-dot {
+        position: absolute;
+        bottom: -3px;
+        right: -4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        display: grid;
+        place-items: center;
+        font-size: 0.72rem;
+      }
+
+      .mp-edit-pill {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: #ffffff;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 6px 11px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+
+      .mp-star-bar {
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.25);
+        overflow: hidden;
+        margin: 6px 0 10px;
+      }
+
+      .mp-star-fill {
+        height: 100%;
+        background: #ffb703;
+        border-radius: 999px;
+      }
+
+      .mp-racer-pills {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .mp-racer-mini {
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        padding: 6px 6px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      /* Section Heading */
+      .mp-sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 12px 0 8px;
+      }
+
+      .mp-sec-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #1b1f3b;
+        margin: 0;
+      }
+
+      /* Quick Arcade Grid */
+      .mp-arcade-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .mp-arcade-tile {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 14px 10px;
+        text-align: center;
+        cursor: pointer;
+        border: 2px solid #e2e6f5;
+        transition: transform 0.12s ease;
+      }
+
+      .mp-arcade-tile:hover {
+        transform: translateY(-2px);
+      }
+
+      .mp-arcade-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 1.25rem;
+        margin: 0 auto 8px;
+      }
+
+      /* Grade Row */
+      .mp-grade-strip {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .mp-grade-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mp-grade-card {
+        min-width: 64px;
+        padding: 9px 8px;
+        border-radius: 14px;
+        border: 1.2px solid #e2e6f5;
+        background: #ffffff;
+        text-align: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .mp-grade-card.active {
+        background: #5b4cff;
+        border-color: #5b4cff;
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(91, 76, 255, 0.25);
+      }
+
+      .mp-grade-card strong {
+        display: block;
+        font-size: 0.78rem;
+      }
+
+      .mp-grade-card span {
+        font-size: 0.66rem;
+        opacity: 0.75;
+      }
+
+      /* Skill Cards Grid */
+      .mp-skill-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+
+      .mp-skill-card {
+        background: #ffffff;
+        border: 1.5px solid #e2e6f5;
+        border-radius: 16px;
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .mp-skill-card--full {
+        grid-column: 1 / -1;
+      }
+
+      .mp-skill-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 0.95rem;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+
+      /* Top Skill Chips (Learn / Play / Quiz) */
+      .mp-skill-chips {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .mp-skill-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mp-skill-chip {
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1.2px solid #e2e6f5;
+        background: #ffffff;
+        color: #1b1f3b;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .mp-skill-chip.active {
+        color: #ffffff;
+        border-color: transparent;
+      }
+
+      /* White Card */
+      .mp-card {
+        background: #ffffff;
+        border: 1.2px solid #e2e6f5;
+        border-radius: 20px;
+        padding: 16px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 8px rgba(27, 31, 59, 0.04);
+      }
+
+      /* Lesson Place-Value Stack */
+      .mp-pv-box {
+        background: #f6f8ff;
+        border: 1px solid #e2e6f5;
+        border-radius: 14px;
+        padding: 14px;
+        margin: 12px 0;
+        text-align: center;
+      }
+
+      .mp-pv-card {
+        display: inline-block;
+        background: #ffffff;
+        border: 1px solid #e2e6f5;
+        border-radius: 12px;
+        padding: 10px 22px;
+        font-family: var(--font-mono);
+      }
+
+      .mp-pv-row {
+        display: grid;
+        grid-template-columns: 20px 26px 26px 26px;
+        text-align: center;
+        font-size: 1.12rem;
+        font-weight: 700;
+        line-height: 1.5;
+      }
+
+      .mp-pv-hdr {
+        font-size: 0.68rem;
+        color: #5b4cff;
+      }
+
+      .mp-pv-line {
+        height: 2px;
+        background: #1b1f3b;
+        margin: 4px 0;
+      }
+
+      /* Buttons */
+      .mp-btn {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: none;
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.86rem;
+        cursor: pointer;
+      }
+
+      /* Toggle Switch (Play Relaxed Mode) */
+      .mp-switch {
+        width: 42px;
+        height: 24px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        position: relative;
+        border: none;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+      }
+
+      .mp-switch.on {
+        background: #5b4cff;
+      }
+
+      .mp-switch::after {
+        content: '';
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #ffffff;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.15s ease;
+      }
+
+      .mp-switch.on::after {
+        transform: translateX(18px);
+      }
+
+      /* Quiz & Keypad */
+      .mp-qcount-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 10px 0 16px;
+      }
+
+      .mp-qcount-btn {
+        padding: 12px 8px;
+        border-radius: 14px;
+        border: 1.2px solid #e2e6f5;
+        background: #f0f3fc;
+        color: #1b1f3b;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .mp-qcount-btn.active {
+        background: #14b881;
+        border-color: #14b881;
+        color: #ffffff;
+      }
+
+      .mp-qcount-btn strong {
+        display: block;
+        font-size: 1.1rem;
+      }
+
+      .mp-qcount-btn span {
+        font-size: 0.68rem;
+      }
+
+      .mp-keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+
+      .mp-key {
+        height: 40px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e6f5;
+        background: #ffffff;
+        color: #1b1f3b;
+        font-size: 1.02rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .mp-key--submit {
+        background: #14b881;
+        border-color: #14b881;
+        color: #ffffff;
+      }
+
+      .mp-key--del {
+        background: #ffe8ee;
+        border-color: #ffd0dc;
+        color: #e11d48;
+      }
+
+      .mp-feedback {
+        border-radius: 14px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+
+      .mp-feedback--good {
+        background: #e1fbf2;
+        border: 1.5px solid #86efac;
+        color: #065f46;
+      }
+
+      .mp-feedback--fix {
+        background: #ffe8ee;
+        border: 1.5px solid #fda4af;
+        color: #881337;
+      }
+
+      /* Progress Dashboard */
+      .mp-dash-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .mp-dash-tile {
+        border-radius: 16px;
+        padding: 12px 6px;
+        text-align: center;
+      }
+
+      .mp-bars {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        align-items: end;
+        height: 82px;
+        padding-top: 14px;
+      }
+
+      .mp-bar-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.66rem;
+        color: #5c6384;
+      }
+
+      /* Bottom Navigation Bar */
+      .mp-navbar {
+        background: #ffffff;
+        border-top: 1px solid #e2e6f5;
+        padding: 6px 4px 4px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        flex-shrink: 0;
+      }
+
+      .mp-nav-item {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        cursor: pointer;
+        color: #5c6384;
+        font-size: 0.66rem;
+        font-weight: 700;
+      }
+
+      .mp-nav-pill {
+        padding: 3px 13px;
+        border-radius: 999px;
+        font-size: 0.92rem;
+      }
+
+      .mp-nav-item.active {
+        color: #5b4cff;
+      }
+
+      .mp-nav-item.active .mp-nav-pill {
+        background: #eceaff;
+      }
+
+      .android-home-bar {
+        height: 16px;
+        background: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .android-home-bar span {
+        width: 110px;
+        height: 4px;
+        border-radius: 999px;
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="section" style="padding: 40px 0 56px;">
+        <div class="container">
+          <div class="preview-layout">
+            <div class="preview-info">
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive Web Preview
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                <img src="images/apps/mathPro.svg" alt="mathPro logo" class="app-icon" />
+                <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">mathPro</h1>
+              </div>
+              <p class="hero-lead" style="font-size: 1.02rem;">
+                Try a live phone-sized web preview modeled directly after all 5 screens of my Grades K&ndash;5 Android math app.
+              </p>
+
+              <ul class="preview-highlights">
+                <li><span class="hl-dot"></span><span><strong>Home</strong>: Math Racer profile card, Quick Arcade Games, Grades K&ndash;5, and 5 skill cards</span></li>
+                <li><span class="hl-dot"></span><span><strong>Learn</strong>: 4-step interactive Place-Value Addition &amp; Carrying walkthrough</span></li>
+                <li><span class="hl-dot"></span><span><strong>Play</strong>: Relaxed Mode toggle + playable Turbo Car Race, Math Tic-Tac-Toe, and Number Builder</span></li>
+                <li><span class="hl-dot"></span><span><strong>Quiz &amp; Progress</strong>: 5/10/15-question keypad quiz with Mistake Diagnosis &amp; 7-day Progress Dashboard</span></li>
+              </ul>
+
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/mathPro"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Android Repo &amp; APK
+                </a>
+                <a href="antigravityApps.html" class="btn btn-secondary">Back to Antigravity Apps</a>
+              </div>
+            </div>
+
+            <!-- Phone Frame -->
+            <div class="phone-stage">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="android-status">
+                    <span>5:46</span>
+                    <span class="camera-punch" aria-hidden="true"></span>
+                    <span>5G &nbsp; 81%</span>
+                  </div>
+
+                  <div class="mp-topbar">
+                    <div class="mp-top-left">
+                      <div class="mp-top-avatar" aria-hidden="true">
+                        🦁<span class="mp-top-crown">👑</span>
+                      </div>
+                      <span class="mp-brand-name">mathPro</span>
+                      <span class="mp-grade-pill" id="mpTopGrade">Grade 3</span>
+                    </div>
+                    <div class="mp-top-right">
+                      <button type="button" class="mp-icon-btn" id="mpMuteBtn" title="Toggle sound">🔊</button>
+                      <button type="button" class="mp-icon-btn" style="color:#1b1f3b;" title="Settings">⚙️</button>
+                    </div>
+                  </div>
+
+                  <div class="mp-body" id="mpBody"></div>
+
+                  <nav class="mp-navbar" aria-label="mathPro navigation">
+                    <button type="button" class="mp-nav-item active" data-tab="home">
+                      <span class="mp-nav-pill">🏠</span>
+                      <span>Home</span>
+                    </button>
+                    <button type="button" class="mp-nav-item" data-tab="learn">
+                      <span class="mp-nav-pill">📖</span>
+                      <span>Learn</span>
+                    </button>
+                    <button type="button" class="mp-nav-item" data-tab="play">
+                      <span class="mp-nav-pill">🚀</span>
+                      <span>Play</span>
+                    </button>
+                    <button type="button" class="mp-nav-item" data-tab="quiz">
+                      <span class="mp-nav-pill">📝</span>
+                      <span>Quiz</span>
+                    </button>
+                    <button type="button" class="mp-nav-item" data-tab="progress">
+                      <span class="mp-nav-pill">📊</span>
+                      <span>Progress</span>
+                    </button>
+                  </nav>
+
+                  <div class="android-home-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+                Interactive HTML preview modeled after the Android Jetpack Compose app
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      (function () {
+        const GRADES = [
+          { id: 'K', label: 'Grade K', diff: 'Starter', ages: 'Ages 5–6' },
+          { id: '1', label: 'Grade 1', diff: 'Easy', ages: 'Ages 6–7' },
+          { id: '2', label: 'Grade 2', diff: 'Easy+', ages: 'Ages 7–8' },
+          { id: '3', label: 'Grade 3', diff: 'Medium', ages: 'Ages 8–9' },
+          { id: '4', label: 'Grade 4', diff: 'Hard', ages: 'Ages 9–10' },
+          { id: '5', label: 'Grade 5', diff: 'Pro', ages: 'Ages 10–11' },
+        ];
+
+        const SKILLS = [
+          { id: 'add', name: 'Addition', chip: '+ Addition', sym: '+', sub: 'Combine numbers', color: '#14b881', light: '#e1fbf2' },
+          { id: 'sub', name: 'Subtraction', chip: '− Subtraction', sym: '−', sub: 'Take away & find diff', color: '#ff5a7e', light: '#ffe8ee' },
+          { id: 'mul', name: 'Multiplication', chip: '× Multiplication', sym: '×', sub: 'Equal groups & fast facts', color: '#8b5cf6', light: '#f2ecff' },
+          { id: 'div', name: 'Division', chip: '÷ Division', sym: '÷', sub: 'Share evenly into groups', color: '#1e96ff', light: '#e3f2ff' },
+          { id: 'mix', name: 'Mixed Practice', chip: '★ Mixed', sym: '★', sub: 'Mix of your chosen skills', color: '#ff7a2f', light: '#ffefe5' },
+        ];
+
+        const LESSON_STEPS = [
+          {
+            title: '1. Line up the place values',
+            desc: 'Always match Ones with Ones and Tens with Tens before adding.',
+            tip: '💡 Tip: We always start on the RIGHT in the Ones column!',
+            carry: ['', '', ''],
+            ans: ['3', '8', '4'],
+          },
+          {
+            title: '2. Add the Ones column',
+            desc: '8 + 6 = 14. Write 4 in the Ones place and carry 1 Ten over!',
+            tip: '💡 Tip: Whenever a column makes 10 or more, carry the Ten left.',
+            carry: ['', '1', ''],
+            ans: ['', '', '4'],
+          },
+          {
+            title: '3. Add the Tens column',
+            desc: '4 + 3 + 1 (carried) = 8 Tens. No carrying needed here!',
+            tip: '💡 Tip: Never forget to add the carried 1 on top.',
+            carry: ['', '1', ''],
+            ans: ['', '8', '4'],
+          },
+          {
+            title: '4. Add the Hundreds column',
+            desc: '2 + 1 = 3 Hundreds. Final answer: 248 + 136 = 384!',
+            tip: '🎉 Awesome! Ready to test this in a quick Quiz?',
+            carry: ['', '1', ''],
+            ans: ['3', '8', '4'],
+          },
+        ];
+
+        const state = {
+          tab: 'home',
+          grade: '3',
+          skill: 'add',
+          muted: false,
+          stars: 27,
+          solved: 23,
+          streak: 0,
+          learnStep: 0,
+          relaxedMode: true,
+          activeGame: null,
+          racePlayer: 18,
+          raceBot1: 18,
+          raceBot2: 18,
+          raceProblem: null,
+          raceInput: '',
+          raceMsg: 'Answer to trigger NITRO BOOST!',
+          raceFeedback: null,
+          tttBoard: Array(9).fill(''),
+          tttTarget: null,
+          tttProblem: null,
+          tttInput: '',
+          tttMsg: 'Tap any square to solve & claim it!',
+          tttFeedback: null,
+          tttWinner: null,
+          quizLength: 10,
+          quizActive: false,
+          quizIndex: 1,
+          quizScore: 0,
+          quizProblem: null,
+          quizInput: '',
+          quizFeedback: null,
+        };
+
+        const bodyEl = document.getElementById('mpBody');
+        const topGrade = document.getElementById('mpTopGrade');
+        const muteBtn = document.getElementById('mpMuteBtn');
+        const navBtns = document.querySelectorAll('.mp-nav-item');
+
+        function randInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function currentGradeObj() {
+          return GRADES.find((g) => g.id === state.grade) || GRADES[3];
+        }
+
+        function currentSkillObj() {
+          return SKILLS.find((s) => s.id === state.skill) || SKILLS[0];
+        }
+
+        function generateProblem() {
+          let op = state.skill;
+          if (op === 'mix') {
+            const pool = ['add', 'sub', 'mul', 'div'];
+            op = pool[randInt(0, pool.length - 1)];
+          }
+          const g = state.grade === 'K' ? 0 : parseInt(state.grade, 10);
+          let a, b, answer, sym;
+          if (op === 'add') {
+            const max = g <= 1 ? 10 : g === 2 ? 25 : 60;
+            a = randInt(2, max);
+            b = randInt(2, max);
+            answer = a + b;
+            sym = '+';
+          } else if (op === 'sub') {
+            const max = g <= 1 ? 12 : g === 2 ? 30 : 70;
+            a = randInt(5, max);
+            b = randInt(1, a - 1);
+            answer = a - b;
+            sym = '−';
+          } else if (op === 'mul') {
+            const max = g <= 2 ? 5 : 10;
+            a = randInt(2, max);
+            b = randInt(2, max);
+            answer = a * b;
+            sym = '×';
+          } else {
+            const max = g <= 2 ? 5 : 10;
+            b = randInt(2, max);
+            answer = randInt(2, max);
+            a = b * answer;
+            sym = '÷';
+          }
+          return { a, b, op, sym, answer };
+        }
+
+        function diagnoseMistake(p, guess) {
+          let headline = `You answered ${guess}, but ${p.a} ${p.sym} ${p.b} = ${p.answer}.`;
+          if (Math.abs(guess - p.answer) === 1) {
+            headline = `So close — off by 1! You entered ${guess}.`;
+          } else if (p.op === 'sub' && guess === p.a + p.b) {
+            headline = `Watch the sign! You added (${p.a} + ${p.b} = ${guess}) instead of subtracting.`;
+          } else if (p.op === 'add' && guess === Math.abs(p.a - p.b)) {
+            headline = `Watch the sign! You subtracted instead of adding.`;
+          } else if (p.op === 'mul' && guess === p.a + p.b) {
+            headline = `Looks like you added instead of multiplying!`;
+          }
+
+          if (p.op === 'add' || p.op === 'sub') {
+            const aStr = String(p.a).padStart(3, ' ');
+            const bStr = String(p.b).padStart(3, ' ');
+            const ansStr = String(p.answer).padStart(3, ' ');
+            const aO = p.a % 10;
+            const bO = p.b % 10;
+            const aT = Math.floor((p.a % 100) / 10);
+            const bT = Math.floor((p.b % 100) / 10);
+
+            let carryRow = '';
+            let stepsHtml = '';
+            if (p.op === 'add') {
+              const onesSum = aO + bO;
+              const carry = onesSum >= 10 ? 1 : 0;
+              if (carry) {
+                carryRow = `<div class="mp-pv-row" style="font-size:0.72rem;color:#ff5a7e;"><span></span><span></span><span>1</span><span></span></div>`;
+              }
+              stepsHtml = `
+                <ol style="margin:6px 0 0;padding-left:16px;text-align:left;font-size:0.73rem;line-height:1.45;">
+                  <li><strong>Line up Ones &amp; Tens</strong> on the right.</li>
+                  <li><strong>Ones:</strong> ${aO} + ${bO} = ${onesSum}${carry ? ` → write <strong>${onesSum % 10}</strong>, carry <strong>1</strong> Ten.` : '.'}</li>
+                  ${
+                    p.a >= 10 || p.b >= 10
+                      ? `<li><strong>Tens:</strong> ${aT} + ${bT}${carry ? ' + 1 (carried)' : ''} = <strong>${aT + bT + carry}</strong>.</li>`
+                      : ''
+                  }
+                </ol>
+              `;
+            } else {
+              const borrow = aO < bO;
+              stepsHtml = `
+                <ol style="margin:6px 0 0;padding-left:16px;text-align:left;font-size:0.73rem;line-height:1.45;">
+                  <li><strong>Line up Ones &amp; Tens</strong> on the right.</li>
+                  <li><strong>Ones:</strong> ${
+                    borrow
+                      ? `${aO} &lt; ${bO}, so borrow 1 Ten → ${aO + 10} − ${bO} = <strong>${aO + 10 - bO}</strong>.`
+                      : `${aO} − ${bO} = <strong>${aO - bO}</strong>.`
+                  }</li>
+                  ${
+                    p.a >= 10 || p.b >= 10
+                      ? `<li><strong>Tens:</strong> ${borrow ? aT - 1 : aT} − ${bT} = <strong>${(borrow ? aT - 1 : aT) - bT}</strong>.</li>`
+                      : ''
+                  }
+                </ol>
+              `;
+            }
+
+            return `
+              <div>${headline}</div>
+              <div style="text-align:center;margin:8px 0 4px;">
+                <div class="mp-pv-card" style="padding:7px 14px;">
+                  <div class="mp-pv-row mp-pv-hdr"><span></span><span>H</span><span>T</span><span>O</span></div>
+                  ${carryRow}
+                  <div class="mp-pv-row"><span></span><span>${aStr[0].trim()}</span><span>${aStr[1].trim()}</span><span>${aStr[2].trim()}</span></div>
+                  <div class="mp-pv-row"><span style="color:#5b4cff;">${p.sym}</span><span>${bStr[0].trim()}</span><span>${bStr[1].trim()}</span><span>${bStr[2].trim()}</span></div>
+                  <div class="mp-pv-line"></div>
+                  <div class="mp-pv-row" style="color:#14b881;"><span></span><span>${ansStr[0].trim()}</span><span>${ansStr[1].trim()}</span><span>${ansStr[2].trim()}</span></div>
+                </div>
+              </div>
+              ${stepsHtml}
+            `;
+          }
+
+          if (p.op === 'mul') {
+            const rows = Math.min(p.a, 5);
+            const cols = Math.min(p.b, 8);
+            const repeat = Array(Math.min(p.a, 5)).fill(p.b).join(' + ') + (p.a > 5 ? ' + ...' : '');
+            let gridHtml = '<div style="display:inline-flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e2e6f5;border-radius:10px;padding:8px 12px;margin:6px 0;">';
+            for (let r = 0; r < rows; r++) {
+              gridHtml += '<div style="display:flex;gap:4px;justify-content:center;">' + Array(cols).fill('<span style="width:9px;height:9px;border-radius:50%;background:#8b5cf6;display:inline-block;"></span>').join('') + '</div>';
+            }
+            if (p.a > 5 || p.b > 8) {
+              gridHtml += `<div style="font-size:0.65rem;color:#5c6384;margin-top:2px;">(${p.a} rows &times; ${p.b} in each row)</div>`;
+            }
+            gridHtml += '</div>';
+            return `
+              <div>${headline}</div>
+              <div style="text-align:center;">${gridHtml}</div>
+              <ol style="margin:4px 0 0;padding-left:16px;text-align:left;font-size:0.73rem;line-height:1.45;">
+                <li><strong>Make equal rows:</strong> ${p.a} rows with ${p.b} in each row.</li>
+                <li><strong>Add the rows:</strong> ${repeat} = <strong>${p.answer}</strong>.</li>
+              </ol>
+            `;
+          }
+
+          const buckets = Math.min(p.b, 4);
+          const perBucket = Math.min(p.answer, 6);
+          let bucketHtml = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0;">';
+          for (let g = 0; g < buckets; g++) {
+            bucketHtml += '<div style="background:#fff;border:1px solid #b5dcff;border-radius:10px;padding:5px 7px;display:flex;flex-wrap:wrap;gap:3px;max-width:68px;justify-content:center;">' +
+              Array(perBucket).fill('<span style="width:8px;height:8px;border-radius:50%;background:#1e96ff;display:inline-block;"></span>').join('') +
+              (p.answer > 6 ? `<span style="font-size:0.62rem;font-weight:800;color:#1e96ff;">+${p.answer - 6}</span>` : '') +
+              '</div>';
+          }
+          bucketHtml += '</div>';
+          return `
+            <div>${headline}</div>
+            ${bucketHtml}
+            <ol style="margin:4px 0 0;padding-left:16px;text-align:left;font-size:0.73rem;line-height:1.45;">
+              <li><strong>Share ${p.a} evenly</strong> into ${p.b} equal groups.</li>
+              <li><strong>Check with multiplication:</strong> ${p.b} &times; <strong>${p.answer}</strong> = ${p.a}, so ${p.a} &divide; ${p.b} = <strong>${p.answer}</strong>.</li>
+            </ol>
+          `;
+        }
+
+        function renderSkillChips() {
+          return `<div class="mp-skill-chips">
+            ${SKILLS.slice(0, 4)
+              .map(
+                (s) =>
+                  `<button type="button" class="mp-skill-chip${state.skill === s.id ? ' active' : ''}" data-skill="${s.id}" style="${
+                    state.skill === s.id ? `background:${s.color}` : ''
+                  }">${s.chip}</button>`
+              )
+              .join('')}
+          </div>`;
+        }
+
+        function renderGradeStrip() {
+          return `<div class="mp-grade-strip">
+            ${GRADES.map(
+              (g) => `<button type="button" class="mp-grade-card${state.grade === g.id ? ' active' : ''}" data-grade="${g.id}">
+                <strong>${g.label}</strong>
+                <span>${g.diff}</span>
+              </button>`
+            ).join('')}
+          </div>`;
+        }
+
+        function renderKeypad(mode) {
+          const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'];
+          return `<div class="mp-keypad">${keys
+            .map((k) => {
+              const cls = k === '✓' ? 'mp-key mp-key--submit' : k === '⌫' ? 'mp-key mp-key--del' : 'mp-key';
+              return `<button type="button" class="${cls}" data-kp="${mode}" data-val="${k}">${k}</button>`;
+            })
+            .join('')}</div>`;
+        }
+
+        function checkTttWinner(b) {
+          const lines = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6],
+          ];
+          for (const [a, c, d] of lines) {
+            if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+          }
+          return b.every(Boolean) ? 'draw' : null;
+        }
+
+        function startTtt() {
+          state.activeGame = 'ttt';
+          state.tttBoard = Array(9).fill('');
+          state.tttTarget = null;
+          state.tttProblem = null;
+          state.tttInput = '';
+          state.tttMsg = 'Tap any square to solve & claim it!';
+          state.tttFeedback = null;
+          state.tttWinner = null;
+        }
+
+        function startRace() {
+          state.activeGame = 'race';
+          state.racePlayer = 18;
+          state.raceBot1 = 18;
+          state.raceBot2 = 18;
+          state.raceProblem = generateProblem();
+          state.raceInput = '';
+          state.raceMsg = 'Answer to trigger NITRO BOOST!';
+          state.raceFeedback = null;
+        }
+
+        function setTab(tab) {
+          state.tab = tab;
+          state.activeGame = null;
+          navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+          render();
+        }
+
+        function render() {
+          const gObj = currentGradeObj();
+          const sObj = currentSkillObj();
+          topGrade.textContent = gObj.label;
+
+          if (state.tab === 'home') {
+            bodyEl.innerHTML = `
+              <div class="mp-racer-card">
+                <div class="mp-racer-top">
+                  <div style="display:flex;align-items:center;gap:11px;">
+                    <div class="mp-racer-avatar">
+                      🦁
+                      <span class="mp-racer-crown">👑</span>
+                      <span class="mp-racer-car-dot">🚀</span>
+                    </div>
+                    <div>
+                      <div style="font-size:0.65rem;font-weight:800;color:#ffd166;letter-spacing:0.05em;">LEVEL 2 RACER</div>
+                      <div style="font-size:1.12rem;font-weight:800;line-height:1.15;">Math Racer</div>
+                      <div style="font-size:0.74rem;opacity:0.9;margin-top:2px;">🚀 Rocket</div>
+                    </div>
+                  </div>
+                  <button type="button" class="mp-edit-pill">🎨 Edit</button>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;">
+                  <span>⭐ ${state.stars} Stars</span>
+                  <span style="opacity:0.9;">Next Level: ${Math.max(1, 30 - state.stars)} ⭐</span>
+                </div>
+                <div class="mp-star-bar"><div class="mp-star-fill" style="width:${Math.min(100, (state.stars / 30) * 100)}%"></div></div>
+
+                <div class="mp-racer-pills">
+                  <div class="mp-racer-mini">🔥 ${state.streak}-day streak</div>
+                  <div class="mp-racer-mini">⏱ 0 min today</div>
+                  <div class="mp-racer-mini">🎯 ${gObj.label}</div>
+                </div>
+              </div>
+
+              <div class="mp-sec-head"><h2 class="mp-sec-title">🎮 Quick Arcade Games</h2></div>
+              <div class="mp-arcade-2">
+                <button type="button" class="mp-arcade-tile" data-quick="race" style="border-color:#ff5a7e;">
+                  <div class="mp-arcade-icon" style="background:#ffe8ee;">🚀</div>
+                  <div style="font-weight:800;font-size:0.86rem;">Turbo Race</div>
+                  <div style="font-size:0.7rem;color:#ff5a7e;font-weight:600;margin-top:3px;">3-lane sideways race!</div>
+                </button>
+                <button type="button" class="mp-arcade-tile" data-quick="ttt" style="border-color:#1e96ff;">
+                  <div class="mp-arcade-icon" style="background:#e3f2ff;">⭕</div>
+                  <div style="font-weight:800;font-size:0.86rem;">Tic-Tac-Toe</div>
+                  <div style="font-size:0.7rem;color:#1e96ff;font-weight:600;margin-top:3px;">Solve to claim!</div>
+                </button>
+              </div>
+
+              <div class="mp-sec-head">
+                <h2 class="mp-sec-title">Pick Your Grade</h2>
+                <span style="font-size:0.74rem;font-weight:700;color:#5b4cff;">${gObj.ages}</span>
+              </div>
+              ${renderGradeStrip()}
+
+              <div class="mp-sec-head"><h2 class="mp-sec-title">Choose a Math Skill</h2></div>
+              <div class="mp-skill-grid">
+                ${SKILLS.map((s) => {
+                  const active = state.skill === s.id;
+                  const full = s.id === 'mix' ? ' mp-skill-card--full' : '';
+                  return `<button type="button" class="mp-skill-card${full}" data-skill="${s.id}" style="${
+                    active ? `border-color:${s.color};background:${s.light};` : ''
+                  }">
+                    <span class="mp-skill-circle" style="background:${active ? s.color : s.light};color:${active ? '#fff' : s.color};">${s.sym}</span>
+                    <div style="min-width:0;">
+                      <div style="font-size:0.82rem;font-weight:800;color:#1b1f3b;">${s.name}</div>
+                      <div style="font-size:0.68rem;color:#5c6384;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.sub}</div>
+                    </div>
+                  </button>`;
+                }).join('')}
+              </div>
+            `;
+          } else if (state.tab === 'learn') {
+            const step = LESSON_STEPS[state.learnStep];
+            bodyEl.innerHTML = `
+              ${renderSkillChips()}
+              <div style="background:${sObj.light};border:1.5px solid ${sObj.color};border-radius:18px;padding:12px 14px;margin-bottom:10px;">
+                <div style="font-size:0.7rem;font-weight:800;color:${sObj.color};">${gObj.label} &middot; ${sObj.name} Lesson</div>
+                <div style="font-size:1rem;font-weight:800;margin:2px 0;">Place-Value Addition &amp; Carrying</div>
+                <div style="font-size:0.75rem;color:#3f4765;">Line up Ones, Tens, and Hundreds to add big numbers fast!</div>
+              </div>
+
+              <div style="display:flex;justify-content:center;gap:6px;margin-bottom:10px;">
+                ${LESSON_STEPS.map(
+                  (_, i) =>
+                    `<span style="height:6px;width:${i === state.learnStep ? '22px' : '6px'};border-radius:999px;background:${
+                      i === state.learnStep ? sObj.color : '#d5dbf0'
+                    };"></span>`
+                ).join('')}
+              </div>
+
+              <div class="mp-card" style="text-align:center;">
+                <div style="font-size:0.96rem;font-weight:800;margin-bottom:6px;">${step.title}</div>
+                <div style="font-size:0.78rem;color:#5c6384;margin-bottom:10px;">${step.desc}</div>
+                <span style="display:inline-block;background:#eceaff;color:#5b4cff;font-weight:800;font-size:1.15rem;padding:6px 18px;border-radius:12px;">248 + 136</span>
+
+                <div class="mp-pv-box">
+                  <div class="mp-pv-card">
+                    <div class="mp-pv-row mp-pv-hdr"><span></span><span>H</span><span>T</span><span>O</span></div>
+                    ${
+                      step.carry.some(Boolean)
+                        ? `<div class="mp-pv-row" style="font-size:0.75rem;color:#ff5a7e;"><span></span><span>${step.carry[0]}</span><span>${step.carry[1]}</span><span>${step.carry[2]}</span></div>`
+                        : ''
+                    }
+                    <div class="mp-pv-row"><span></span><span>2</span><span>4</span><span>8</span></div>
+                    <div class="mp-pv-row"><span style="color:#5b4cff;">+</span><span>1</span><span>3</span><span>6</span></div>
+                    <div class="mp-pv-line"></div>
+                    <div class="mp-pv-row" style="color:#14b881;"><span></span><span>${step.ans[0]}</span><span>${step.ans[1]}</span><span>${step.ans[2]}</span></div>
+                  </div>
+                  <div style="font-size:0.7rem;color:#5c6384;margin-top:8px;">Stack by Ones, Tens, Hundreds</div>
+                </div>
+
+                <div style="background:#fff5d6;border-radius:12px;padding:9px 10px;font-size:0.74rem;font-weight:600;color:#5b4200;">
+                  ${step.tip}
+                </div>
+              </div>
+
+              <button type="button" class="mp-btn" id="mpNextLessonStep" style="background:${sObj.color};">
+                ${state.learnStep < LESSON_STEPS.length - 1 ? 'Next Step →' : 'Start Over ↺'}
+              </button>
+            `;
+          } else if (state.tab === 'play') {
+            if (state.activeGame === 'race') {
+              const p = state.raceProblem;
+              bodyEl.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.9rem;">🚀 Turbo Car Race</strong>
+                  <button type="button" id="mpExitGame" style="border:none;background:#eceaff;color:#5b4cff;font-weight:700;font-size:0.74rem;padding:5px 10px;border-radius:8px;cursor:pointer;">← Arcade</button>
+                </div>
+                <div style="background:#1f2937;border-radius:16px;padding:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:7px;">
+                  ${[
+                    { lbl: 'YOU', car: '🚀', pos: state.racePlayer },
+                    { lbl: 'CPU 1', car: '🚙', pos: state.raceBot1 },
+                    { lbl: 'CPU 2', car: '🚕', pos: state.raceBot2 },
+                  ]
+                    .map(
+                      (r) => `<div style="position:relative;height:26px;background:rgba(255,255,255,0.08);border-radius:8px;display:flex;align-items:center;padding:0 8px;">
+                        <span style="font-size:0.64rem;font-weight:700;color:rgba(255,255,255,0.7);">${r.lbl}</span>
+                        <span style="position:absolute;left:${r.pos}%;font-size:1.05rem;transition:left 0.3s ease;">${r.car}</span>
+                        <span style="position:absolute;right:6px;font-size:0.8rem;">🏁</span>
+                      </div>`
+                    )
+                    .join('')}
+                </div>
+                <div class="mp-card" style="padding:12px;">
+                  <div style="text-align:center;font-size:0.75rem;font-weight:700;color:#ff5a7e;margin-bottom:4px;">${state.raceMsg}</div>
+                  ${
+                    state.raceFeedback
+                      ? `<div class="mp-feedback ${state.raceFeedback.ok ? 'mp-feedback--good' : 'mp-feedback--fix'}">
+                          <strong>${state.raceFeedback.title}</strong> ${state.raceFeedback.detail}
+                        </div>`
+                      : ''
+                  }
+                  <div style="font-size:1.75rem;font-weight:800;text-align:center;margin-bottom:8px;">${p.a} ${p.sym} ${p.b} = ?</div>
+                  <div style="height:40px;border-radius:12px;border:2px solid #5b4cff;background:#f6f8ff;display:grid;place-items:center;font-size:1.25rem;font-weight:800;color:#5b4cff;margin-bottom:10px;">${state.raceInput || '—'}</div>
+                  ${renderKeypad('race')}
+                </div>
+              `;
+            } else if (state.activeGame === 'ttt') {
+              bodyEl.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.9rem;">⭕ Math Tic-Tac-Toe (🦁 vs 🤖)</strong>
+                  <button type="button" id="mpExitGame" style="border:none;background:#eceaff;color:#5b4cff;font-weight:700;font-size:0.74rem;padding:5px 10px;border-radius:8px;cursor:pointer;">← Arcade</button>
+                </div>
+
+                <div style="text-align:center;font-size:0.78rem;font-weight:700;color:${state.tttWinner === '🦁' ? '#14b881' : '#1e96ff'};margin-bottom:8px;">${state.tttMsg}</div>
+
+                ${
+                  state.tttFeedback
+                    ? `<div class="mp-feedback ${state.tttFeedback.ok ? 'mp-feedback--good' : 'mp-feedback--fix'}">
+                        <strong>${state.tttFeedback.title}</strong> ${state.tttFeedback.detail}
+                      </div>`
+                    : ''
+                }
+
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:0 auto 12px;">
+                  ${state.tttBoard
+                    .map(
+                      (cell, idx) => `<button type="button" data-ttt-cell="${idx}" style="height:64px;border-radius:14px;border:2px solid ${
+                        state.tttTarget === idx ? '#1e96ff' : '#d8dff2'
+                      };background:${state.tttTarget === idx ? '#e3f2ff' : '#ffffff'};font-size:1.55rem;font-weight:800;cursor:${
+                        cell || state.tttWinner ? 'default' : 'pointer'
+                      };">${cell}</button>`
+                    )
+                    .join('')}
+                </div>
+
+                ${
+                  state.tttWinner
+                    ? `<button type="button" class="mp-btn" id="mpRestartTtt" style="background:#1e96ff;">Play Again ⭕</button>`
+                    : state.tttProblem
+                    ? `<div class="mp-card" style="padding:12px;">
+                        <div style="font-size:1.5rem;font-weight:800;text-align:center;margin-bottom:6px;">${state.tttProblem.a} ${state.tttProblem.sym} ${state.tttProblem.b} = ?</div>
+                        <div style="height:38px;border-radius:11px;border:2px solid #1e96ff;background:#f6f8ff;display:grid;place-items:center;font-size:1.2rem;font-weight:800;color:#1e96ff;margin-bottom:9px;">${state.tttInput || '—'}</div>
+                        ${renderKeypad('ttt')}
+                      </div>`
+                    : `<div class="mp-card" style="text-align:center;font-size:0.8rem;color:#5c6384;">Tap any open square above to get a math challenge!</div>`
+                }
+              `;
+            } else {
+              bodyEl.innerHTML = `
+                <div style="background:#eceaff;border:1.5px solid #c7c1ff;border-radius:18px;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="mp-top-avatar" style="width:40px;height:40px;font-size:1.2rem;">🦁<span class="mp-top-crown">👑</span></div>
+                    <div>
+                      <div style="font-weight:800;font-size:0.88rem;">Math Racer&rsquo;s Arcade</div>
+                      <div style="font-size:0.72rem;color:#5b4cff;font-weight:600;">Car: 🚀 Rocket &middot; ⭐ ${state.stars}</div>
+                    </div>
+                  </div>
+                  <button type="button" style="background:#5b4cff;color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:0.72rem;font-weight:700;">Edit 🎨</button>
+                </div>
+
+                ${renderSkillChips()}
+
+                <div style="background:#e1fbf2;border:1.2px solid #9be7c7;border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:0.8rem;font-weight:800;">🌿 Relaxed Mode (No Timer)</div>
+                    <div style="font-size:0.7rem;color:#3d544c;">CPU cars wait for your answer &mdash; zero stress!</div>
+                  </div>
+                  <button type="button" class="mp-switch${state.relaxedMode ? ' on' : ''}" id="mpRelaxedToggle" aria-label="Toggle Relaxed Mode"></button>
+                </div>
+
+                <div class="mp-card" style="border:2px solid #ffc2d1;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div class="mp-arcade-icon" style="margin:0;background:#ffe8ee;">🚀</div>
+                    <div>
+                      <div style="font-weight:800;font-size:0.94rem;">Turbo Car Race</div>
+                      <span style="display:inline-block;background:#ffe8ee;color:#e11d48;font-size:0.66rem;font-weight:700;padding:2px 8px;border-radius:8px;">Turn-Based Race</span>
+                    </div>
+                  </div>
+                  <p style="font-size:0.76rem;color:#5c6384;margin:0 0 10px;line-height:1.45;">Race sideways against 2 computer cars! Answer quickly on the keypad to trigger NITRO BOOST and cross the checkered line 1st!</p>
+                  <button type="button" class="mp-btn" data-launch="race" style="background:#ff5a7e;">Play Turbo Car Race →</button>
+                </div>
+
+                <div class="mp-card" style="border:2px solid #b5dcff;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div class="mp-arcade-icon" style="margin:0;background:#e3f2ff;">⭕</div>
+                    <div>
+                      <div style="font-weight:800;font-size:0.94rem;">Math Tic-Tac-Toe</div>
+                      <span style="display:inline-block;background:#e3f2ff;color:#1e96ff;font-size:0.66rem;font-weight:700;padding:2px 8px;border-radius:8px;">🦁 vs 🤖 Bot</span>
+                    </div>
+                  </div>
+                  <p style="font-size:0.76rem;color:#5c6384;margin:0 0 10px;line-height:1.45;">Tap any square on the 3&times;3 board and solve the math problem first to claim it! Get 3 in a row to beat Math Bot.</p>
+                  <button type="button" class="mp-btn" data-launch="ttt" style="background:#1e96ff;">Play Math Tic-Tac-Toe →</button>
+                </div>
+              `;
+            }
+          } else if (state.tab === 'quiz') {
+            if (!state.quizActive) {
+              bodyEl.innerHTML = `
+                ${renderSkillChips()}
+                <div class="mp-card" style="text-align:center;padding:20px 16px;">
+                  <div style="font-size:2rem;margin-bottom:6px;">📝</div>
+                  <h2 style="font-size:1.25rem;font-weight:800;margin:0 0 4px;">${sObj.name} Quiz</h2>
+                  <div style="font-size:0.78rem;font-weight:700;color:${sObj.color};margin-bottom:14px;">${gObj.label} (${gObj.diff}) &middot; Free-Response Keypad</div>
+
+                  <div style="background:#f0f3fc;border-radius:14px;padding:12px;font-size:0.76rem;color:#4b5272;line-height:1.5;margin-bottom:16px;">
+                    Type every answer using the number pad &mdash; no guessing! If you miss one, mathPro will show you why and walk you through it step by step.
+                  </div>
+
+                  <div style="text-align:left;font-size:0.82rem;font-weight:800;">How many questions?</div>
+                  <div class="mp-qcount-grid">
+                    ${[5, 10, 15]
+                      .map(
+                        (n) =>
+                          `<button type="button" class="mp-qcount-btn${state.quizLength === n ? ' active' : ''}" data-qlen="${n}"><strong>${n}</strong><span>Questions</span></button>`
+                      )
+                      .join('')}
+                  </div>
+
+                  <button type="button" class="mp-btn" id="mpStartQuizBtn" style="background:${sObj.color};">Start ${state.quizLength}-Question Quiz →</button>
+                </div>
+              `;
+            } else {
+              const p = state.quizProblem;
+              bodyEl.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.76rem;font-weight:700;color:#5c6384;">
+                  <span>Question ${state.quizIndex} of ${state.quizLength}</span>
+                  <button type="button" id="mpQuitQuiz" style="border:none;background:#eceaff;color:#5b4cff;font-weight:700;font-size:0.72rem;padding:4px 9px;border-radius:8px;cursor:pointer;">Exit</button>
+                </div>
+                ${
+                  state.quizFeedback
+                    ? `<div class="mp-feedback ${state.quizFeedback.ok ? 'mp-feedback--good' : 'mp-feedback--fix'}">
+                        <strong>${state.quizFeedback.title}</strong> ${state.quizFeedback.detail}
+                      </div>`
+                    : ''
+                }
+                <div class="mp-card" style="padding:14px;">
+                  <div style="font-size:1.85rem;font-weight:800;text-align:center;margin-bottom:8px;">${p.a} ${p.sym} ${p.b} = ?</div>
+                  <div style="height:42px;border-radius:12px;border:2px solid #5b4cff;background:#f6f8ff;display:grid;place-items:center;font-size:1.3rem;font-weight:800;color:#5b4cff;margin-bottom:10px;">${state.quizInput || '—'}</div>
+                  ${renderKeypad('quiz')}
+                </div>
+              `;
+            }
+          } else if (state.tab === 'progress') {
+            bodyEl.innerHTML = `
+              <h2 style="font-size:1.15rem;font-weight:800;margin:0 0 10px;">Progress Dashboard</h2>
+              <div class="mp-dash-3">
+                <div class="mp-dash-tile" style="background:#eceaff;border:1.2px solid #d5d0ff;">
+                  <div style="font-size:1rem;">⏱</div>
+                  <div style="font-size:0.95rem;font-weight:800;color:#5b4cff;">0 min</div>
+                  <div style="font-size:0.68rem;color:#5c6384;">Today</div>
+                </div>
+                <div class="mp-dash-tile" style="background:#ffefe5;border:1.2px solid #ffd5ba;">
+                  <div style="font-size:1rem;">🔥</div>
+                  <div style="font-size:0.95rem;font-weight:800;color:#ff7a2f;">${state.streak} days</div>
+                  <div style="font-size:0.68rem;color:#5c6384;">Streak</div>
+                </div>
+                <div class="mp-dash-tile" style="background:#e1fbf2;border:1.2px solid #a8efd4;">
+                  <div style="font-size:1rem;">✅</div>
+                  <div style="font-size:0.95rem;font-weight:800;color:#14b881;">${state.solved}</div>
+                  <div style="font-size:0.68rem;color:#5c6384;">Solved</div>
+                </div>
+              </div>
+
+              <div class="mp-card" style="padding:13px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <div style="font-weight:800;font-size:0.88rem;">Daily Practice Time</div>
+                    <div style="font-size:0.7rem;color:#5c6384;">Last 7 days (minutes)</div>
+                  </div>
+                  <span style="background:#eceaff;color:#5b4cff;font-size:0.7rem;font-weight:700;padding:4px 9px;border-radius:10px;">4 min total</span>
+                </div>
+                <div class="mp-bars">
+                  ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today']
+                    .map((d) => {
+                      const isFri = d === 'Fri';
+                      return `<div class="mp-bar-col">
+                        ${isFri ? '<span style="font-weight:700;color:#1b1f3b;">4m</span>' : ''}
+                        <div style="width:18px;height:${isFri ? '34px' : '5px'};border-radius:6px;background:${isFri ? '#1e96ff' : '#e2e6f5'};"></div>
+                        <span style="${d === 'Today' ? 'color:#5b4cff;font-weight:800;' : ''}">${d}</span>
+                      </div>`;
+                    })
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="mp-sec-head"><h3 class="mp-sec-title">Mastery by Grade Level</h3></div>
+              ${renderGradeStrip()}
+
+              <div style="background:#fff5d6;border:1.5px solid #ffe08a;border-radius:18px;padding:12px;margin-top:12px;">
+                <div style="font-size:0.84rem;font-weight:800;margin-bottom:8px;">🎯 Focus Recommendations (${gObj.label})</div>
+                <div style="background:#ffffff;border-radius:14px;padding:12px;">
+                  <div style="font-size:0.86rem;font-weight:800;color:#14b881;margin-bottom:4px;">➕ Addition</div>
+                  <div style="font-size:0.74rem;color:#5c6384;margin-bottom:10px;">Accuracy is 73% &mdash; a short Quiz will boost this to Mastered!</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" data-jump="learn" style="padding:8px;border-radius:10px;border:1.5px solid #14b881;background:#fff;color:#14b881;font-weight:700;font-size:0.78rem;cursor:pointer;">📘 Learn</button>
+                    <button type="button" data-jump="quiz" style="padding:8px;border-radius:10px;border:none;background:#14b881;color:#fff;font-weight:700;font-size:0.78rem;cursor:pointer;">📝 Quiz</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        function handleKeypad(mode, val) {
+          if (mode === 'quiz') {
+            if (val === '⌫') state.quizInput = state.quizInput.slice(0, -1);
+            else if (val === '✓') {
+              if (!state.quizInput) return;
+              const guess = parseInt(state.quizInput, 10);
+              const p = state.quizProblem;
+              state.solved++;
+              if (guess === p.answer) {
+                state.stars++;
+                state.streak++;
+                state.quizScore++;
+                state.quizFeedback = { ok: true, title: 'Correct!', detail: `${p.a} ${p.sym} ${p.b} = ${p.answer}` };
+              } else {
+                state.streak = 0;
+                state.quizFeedback = { ok: false, title: 'Why:', detail: diagnoseMistake(p, guess) };
+              }
+              state.quizIndex = state.quizIndex >= state.quizLength ? 1 : state.quizIndex + 1;
+              state.quizProblem = generateProblem();
+              state.quizInput = '';
+            } else if (state.quizInput.length < 4) state.quizInput += val;
+            render();
+          } else if (mode === 'race') {
+            if (val === '⌫') state.raceInput = state.raceInput.slice(0, -1);
+            else if (val === '✓') {
+              if (!state.raceInput) return;
+              const guess = parseInt(state.raceInput, 10);
+              const p = state.raceProblem;
+              state.solved++;
+              if (guess === p.answer) {
+                state.stars++;
+                state.racePlayer = Math.min(82, state.racePlayer + 18);
+                state.raceBot1 = Math.min(82, state.raceBot1 + randInt(7, 13));
+                state.raceBot2 = Math.min(82, state.raceBot2 + randInt(6, 12));
+                state.raceMsg = state.racePlayer >= 82 ? '🏆 You won the Turbo Race!' : 'NITRO BOOST! 🔥';
+                state.raceFeedback = { ok: true, title: 'Correct!', detail: `${p.a} ${p.sym} ${p.b} = ${p.answer}.` };
+              } else {
+                state.raceBot1 = Math.min(82, state.raceBot1 + 12);
+                state.raceMsg = 'CPU pulled ahead — check the walkthrough!';
+                state.raceFeedback = { ok: false, title: 'Mistake Explanation:', detail: diagnoseMistake(p, guess) };
+              }
+              state.raceProblem = generateProblem();
+              state.raceInput = '';
+            } else if (state.raceInput.length < 4) state.raceInput += val;
+            render();
+          } else if (mode === 'ttt') {
+            if (val === '⌫') state.tttInput = state.tttInput.slice(0, -1);
+            else if (val === '✓') {
+              if (!state.tttInput || state.tttTarget === null) return;
+              const guess = parseInt(state.tttInput, 10);
+              const p = state.tttProblem;
+              state.solved++;
+              if (guess === p.answer) {
+                state.stars++;
+                state.tttBoard[state.tttTarget] = '🦁';
+                state.tttMsg = 'Nice! Square claimed!';
+                state.tttFeedback = { ok: true, title: 'Correct!', detail: `${p.a} ${p.sym} ${p.b} = ${p.answer}.` };
+              } else {
+                state.tttMsg = 'Missed — Math Bot took a turn!';
+                state.tttFeedback = { ok: false, title: 'Mistake Explanation:', detail: diagnoseMistake(p, guess) };
+              }
+              state.tttTarget = null;
+              state.tttProblem = null;
+              state.tttInput = '';
+
+              let win = checkTttWinner(state.tttBoard);
+              if (!win) {
+                const open = state.tttBoard.map((c, i) => (c ? -1 : i)).filter((i) => i >= 0);
+                if (open.length) {
+                  const pick = open[randInt(0, open.length - 1)];
+                  state.tttBoard[pick] = '🤖';
+                }
+                win = checkTttWinner(state.tttBoard);
+              }
+              if (win) {
+                state.tttWinner = win;
+                state.tttMsg =
+                  win === '🦁' ? '🏆 You beat Math Bot!' : win === '🤖' ? '🤖 Math Bot got 3 in a row!' : '🤝 Tie game!';
+              }
+            } else if (state.tttInput.length < 4) state.tttInput += val;
+            render();
+          }
+        }
+
+        navBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+        muteBtn.addEventListener('click', () => {
+          state.muted = !state.muted;
+          muteBtn.textContent = state.muted ? '🔇' : '🔊';
+        });
+
+        bodyEl.addEventListener('click', (e) => {
+          const gradeBtn = e.target.closest('[data-grade]');
+          if (gradeBtn) {
+            state.grade = gradeBtn.dataset.grade;
+            render();
+            return;
+          }
+          const skillBtn = e.target.closest('[data-skill]');
+          if (skillBtn) {
+            state.skill = skillBtn.dataset.skill;
+            render();
+            return;
+          }
+          const quickBtn = e.target.closest('[data-quick]');
+          if (quickBtn) {
+            setTab('play');
+            if (quickBtn.dataset.quick === 'ttt') startTtt();
+            else startRace();
+            render();
+            return;
+          }
+          const jumpBtn = e.target.closest('[data-jump]');
+          if (jumpBtn) {
+            setTab(jumpBtn.dataset.jump);
+            return;
+          }
+          if (e.target.id === 'mpNextLessonStep') {
+            state.learnStep = (state.learnStep + 1) % LESSON_STEPS.length;
+            render();
+            return;
+          }
+          if (e.target.id === 'mpRelaxedToggle') {
+            state.relaxedMode = !state.relaxedMode;
+            render();
+            return;
+          }
+          const launchBtn = e.target.closest('[data-launch]');
+          if (launchBtn) {
+            if (launchBtn.dataset.launch === 'ttt') startTtt();
+            else startRace();
+            render();
+            return;
+          }
+          const tttCell = e.target.closest('[data-ttt-cell]');
+          if (tttCell) {
+            const idx = parseInt(tttCell.dataset.tttCell, 10);
+            if (!state.tttBoard[idx] && !state.tttWinner) {
+              state.tttTarget = idx;
+              state.tttProblem = generateProblem();
+              state.tttInput = '';
+              state.tttMsg = 'Solve to claim this square!';
+              render();
+            }
+            return;
+          }
+          if (e.target.id === 'mpRestartTtt') {
+            startTtt();
+            render();
+            return;
+          }
+          if (e.target.id === 'mpExitGame') {
+            state.activeGame = null;
+            render();
+            return;
+          }
+          const qlenBtn = e.target.closest('[data-qlen]');
+          if (qlenBtn) {
+            state.quizLength = parseInt(qlenBtn.dataset.qlen, 10);
+            render();
+            return;
+          }
+          if (e.target.id === 'mpStartQuizBtn') {
+            state.quizActive = true;
+            state.quizIndex = 1;
+            state.quizScore = 0;
+            state.quizProblem = generateProblem();
+            state.quizInput = '';
+            state.quizFeedback = null;
+            render();
+            return;
+          }
+          if (e.target.id === 'mpQuitQuiz') {
+            state.quizActive = false;
+            render();
+            return;
+          }
+          const kp = e.target.closest('[data-kp]');
+          if (kp) {
+            handleKeypad(kp.dataset.kp, kp.dataset.val);
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

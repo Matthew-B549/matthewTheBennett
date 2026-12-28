@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PartFinder — Interactive Phone Preview</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>(function(){var t=localStorage.getItem('site-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+    <style>
+      .preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 48px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 32px;
+        }
+      }
+
+      .preview-info {
+        max-width: 460px;
+      }
+
+      .preview-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-highlights .hl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 8px;
+      }
+
+      /* Android Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .phone-bezel {
+        width: 382px;
+        max-width: calc(100vw - 24px);
+        background: #141824;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.28),
+          0 0 0 2px #2b3248,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 750px;
+        max-height: 84vh;
+        background: #f7fafd;
+        border-radius: 34px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #1c2833;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        position: relative;
+      }
+
+      .android-status {
+        height: 30px;
+        background: #f7fafd;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #1c2833;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .camera-punch {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #141824;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .pf-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 14px 20px;
+        scrollbar-width: thin;
+      }
+
+      .pf-page-title {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #1c2833;
+        margin: 4px 0 14px;
+      }
+
+      /* Search Box */
+      .pf-search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1.2px solid #6b7785;
+        border-radius: 6px;
+        background: #f7fafd;
+        margin-bottom: 11px;
+      }
+
+      .pf-search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 0.84rem;
+        color: #1c2833;
+      }
+
+      .pf-chips {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .pf-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pf-chip {
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid #6b7785;
+        background: transparent;
+        color: #1c2833;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .pf-chip.active {
+        background: #cbe4f7;
+        border-color: transparent;
+        color: #0b3a55;
+      }
+
+      /* Part Card (#E0E9F1) */
+      .pf-card {
+        background: #e0e9f1;
+        border-radius: 16px;
+        padding: 13px;
+        margin-bottom: 11px;
+      }
+
+      .pf-part-top {
+        display: flex;
+        gap: 11px;
+        align-items: flex-start;
+        margin-bottom: 8px;
+      }
+
+      .pf-part-thumb {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: #ffffff;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .pf-mpn {
+        font-size: 0.92rem;
+        font-weight: 800;
+        color: #2b3440;
+      }
+
+      .pf-mfr {
+        font-size: 0.74rem;
+        color: #52606d;
+        margin-bottom: 5px;
+      }
+
+      .pf-badge-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .pf-badge-fp {
+        font-size: 0.68rem;
+        font-weight: 700;
+        background: #d0e5f5;
+        color: #124260;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+
+      .pf-badge-act {
+        font-size: 0.68rem;
+        font-weight: 700;
+        background: #c5d0fa;
+        color: #2a3b8f;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+
+      .pf-spec {
+        font-size: 0.78rem;
+        color: #3e4c59;
+        margin-bottom: 8px;
+      }
+
+      .pf-price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 10px;
+      }
+
+      .pf-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .pf-outline-btn {
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid #6b7785;
+        background: transparent;
+        color: #165b81;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .pf-outline-btn.selected {
+        background: #165b81;
+        border-color: #165b81;
+        color: #ffffff;
+      }
+
+      .pf-solid-btn {
+        padding: 9px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #165b81;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Compare Table */
+      .pf-cmp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.72rem;
+        background: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #cfdbe6;
+      }
+
+      .pf-cmp-table th,
+      .pf-cmp-table td {
+        padding: 8px 6px;
+        border-bottom: 1px solid #e2eaf2;
+        text-align: left;
+      }
+
+      .pf-cmp-table th {
+        background: #e0e9f1;
+        color: #165b81;
+        font-weight: 700;
+      }
+
+      /* FAB */
+      .pf-fab {
+        position: absolute;
+        right: 16px;
+        bottom: 82px;
+        width: 48px;
+        height: 48px;
+        border-radius: 15px;
+        border: none;
+        background: #9ad3f8;
+        color: #0b3a55;
+        font-size: 1.45rem;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      }
+
+      /* Settings Input */
+      .pf-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid #6b7785;
+        background: transparent;
+        color: #1c2833;
+        font-size: 0.8rem;
+        margin: 6px 0 10px;
+      }
+
+      .pf-toast {
+        position: absolute;
+        top: 66px;
+        left: 16px;
+        right: 16px;
+        background: #165b81;
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 12px;
+        text-align: center;
+        z-index: 30;
+        display: none;
+      }
+
+      .pf-toast.show {
+        display: block;
+      }
+
+      /* Bottom Nav */
+      .pf-navbar {
+        background: #eef4fa;
+        padding: 7px 6px 4px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        flex-shrink: 0;
+      }
+
+      .pf-nav-item {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        color: #485665;
+        font-size: 0.68rem;
+        font-weight: 700;
+      }
+
+      .pf-nav-pill {
+        width: 52px;
+        height: 28px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 0.92rem;
+      }
+
+      .pf-nav-item.active {
+        color: #1c2833;
+      }
+
+      .pf-nav-item.active .pf-nav-pill {
+        background: #cbe4f7;
+      }
+
+      .android-home-bar {
+        height: 16px;
+        background: #eef4fa;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .android-home-bar span {
+        width: 110px;
+        height: 4px;
+        border-radius: 999px;
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="section" style="padding: 40px 0 56px;">
+        <div class="container">
+          <div class="preview-layout">
+            <div class="preview-info">
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive Web Preview
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                <img src="images/apps/partFinder.png" alt="PartFinder logo" class="app-icon" />
+                <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">PartFinder</h1>
+              </div>
+              <p class="hero-lead" style="font-size: 1.02rem;">
+                Try a live phone-sized web preview of my electronic component search, parametric comparison, and BOM manager app.
+              </p>
+
+              <ul class="preview-highlights">
+                <li><span class="hl-dot"></span><span>Search MPNs or filter by <strong>In Stock</strong>, <strong>DigiKey</strong>, <strong>Mouser</strong>, and <strong>0402</strong> footprint</span></li>
+                <li><span class="hl-dot"></span><span>Tap <strong>Compare</strong> on parts (or <strong>Load Sample 3-Way</strong>) to inspect specs &amp; tiered pricing side by side</span></li>
+                <li><span class="hl-dot"></span><span>Click <strong>Add to BOM</strong> to add parts into your <strong>Projects (BOMs)</strong> split-cart total</span></li>
+                <li><span class="hl-dot"></span><span>Switch data sources (<strong>Direct API</strong>, <strong>Mock Catalog</strong>, <strong>Backend Proxy</strong>) in <strong>API Settings</strong></span></li>
+              </ul>
+
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/partFinder"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Android Repo &amp; APK
+                </a>
+                <a href="antigravityApps.html" class="btn btn-secondary">Back to Antigravity Apps</a>
+              </div>
+            </div>
+
+            <!-- Phone Frame -->
+            <div class="phone-stage">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="android-status">
+                    <span>5:48</span>
+                    <span class="camera-punch" aria-hidden="true"></span>
+                    <span>5G &nbsp; 80%</span>
+                  </div>
+
+                  <div class="pf-body" id="pfBody"></div>
+
+                  <button type="button" class="pf-fab" id="pfFab" style="display:none;" aria-label="New BOM">+</button>
+                  <div class="pf-toast" id="pfToast"></div>
+
+                  <nav class="pf-navbar" aria-label="PartFinder tabs">
+                    <button type="button" class="pf-nav-item active" data-tab="search">
+                      <span class="pf-nav-pill">🔍</span>
+                      <span>Search</span>
+                    </button>
+                    <button type="button" class="pf-nav-item" data-tab="compare">
+                      <span class="pf-nav-pill">⇄</span>
+                      <span>Compare</span>
+                    </button>
+                    <button type="button" class="pf-nav-item" data-tab="projects">
+                      <span class="pf-nav-pill">🗃️</span>
+                      <span>Projects</span>
+                    </button>
+                    <button type="button" class="pf-nav-item" data-tab="settings">
+                      <span class="pf-nav-pill">⚙️</span>
+                      <span>Settings</span>
+                    </button>
+                  </nav>
+
+                  <div class="android-home-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+                Interactive HTML preview modeled after the Android Jetpack Compose app
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      (function () {
+        const PARTS = [
+          {
+            mpn: 'CRCW040210K0FKED',
+            mfr: 'Vishay Dale',
+            fp: '0402',
+            spec: 'RES 10K OHM 1% 1/10W 0402',
+            stock: '13.0M',
+            dist: 'DigiKey',
+            price: 0.1,
+            price100: '$0.0157 @100',
+          },
+          {
+            mpn: 'ERJ-2GE0R00X',
+            mfr: 'Panasonic Industry',
+            fp: '0402',
+            spec: 'RES SMD 0 OHM JUMPER 1/10W 0402',
+            stock: '17.9M',
+            dist: 'DigiKey',
+            price: 0.1,
+            price100: '$0.0097 @100',
+          },
+          {
+            mpn: 'RC0402FR-0710KL',
+            mfr: 'YAGEO',
+            fp: '0402',
+            spec: 'RES 10K OHM 1% 1/16W 0402',
+            stock: '9.4M',
+            dist: 'Mouser',
+            price: 0.1,
+            price100: '$0.0082 @100',
+          },
+          {
+            mpn: 'LM358DR',
+            mfr: 'Texas Instruments',
+            fp: 'SOIC-8',
+            spec: 'IC OPAMP GP 2 CIRCUIT 8SOIC',
+            stock: '1.2M',
+            dist: 'Mouser',
+            price: 0.34,
+            price100: '$0.1820 @100',
+          },
+        ];
+
+        const state = {
+          tab: 'search',
+          query: '',
+          activeFilter: '',
+          compareIds: [],
+          boms: [
+            {
+              id: 1,
+              name: 'RC Drone',
+              items: [
+                { mpn: 'CRCW040210K0FKED', mfr: 'Vishay Dale', dist: 'DigiKey', qty: 10, unitPrice: 0.032 },
+              ],
+            },
+          ],
+          openBomId: null,
+          dataSource: 'Direct API (On-Device)',
+          sandbox: false,
+        };
+
+        function bomTotals(bom) {
+          const lines = bom.items.length;
+          const pcs = bom.items.reduce((s, it) => s + it.qty, 0);
+          const total = bom.items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+          return { lines, pcs, total };
+        }
+
+        const bodyEl = document.getElementById('pfBody');
+        const fabEl = document.getElementById('pfFab');
+        const toastEl = document.getElementById('pfToast');
+        const navBtns = document.querySelectorAll('.pf-nav-item');
+        let toastTimer = null;
+
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2000);
+        }
+
+        function partSvg(fp) {
+          if (fp === 'SOIC-8') {
+            return `<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+              <g fill="#94a3b8">
+                <rect x="6" y="13" width="6" height="3" rx="1"/><rect x="6" y="19" width="6" height="3" rx="1"/>
+                <rect x="6" y="25" width="6" height="3" rx="1"/><rect x="6" y="31" width="6" height="3" rx="1"/>
+                <rect x="36" y="13" width="6" height="3" rx="1"/><rect x="36" y="19" width="6" height="3" rx="1"/>
+                <rect x="36" y="25" width="6" height="3" rx="1"/><rect x="36" y="31" width="6" height="3" rx="1"/>
+              </g>
+              <rect x="12" y="9" width="24" height="30" rx="3" fill="#1e293b"/>
+              <circle cx="17" cy="14" r="2" fill="#64748b"/>
+              <rect x="16" y="22" width="16" height="2" rx="1" fill="#475569"/>
+              <rect x="16" y="26" width="11" height="2" rx="1" fill="#475569"/>
+            </svg>`;
+          }
+          return `<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+            <polygon points="7,28 7,21 26,11 41,18 41,25 22,36" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+            <polygon points="7,21 26,11 41,18 22,29" fill="#f8fafc"/>
+            <polygon points="13,18 26,11.5 35,15.5 22,22.5" fill="#1e293b"/>
+            <polygon points="7,21 13,18 22,22.5 22,29 7,21" fill="#cbd5e1"/>
+            <polygon points="22,29 22,36 7,28 7,21" fill="#94a3b8"/>
+            <polygon points="22,29 41,18 41,25 22,36" fill="#cbd5e1"/>
+            <polygon points="35,15.5 41,18 41,25 35,28.5 35,21.5" fill="#94a3b8"/>
+          </svg>`;
+        }
+
+        function setTab(tab) {
+          state.tab = tab;
+          if (tab !== 'projects') state.openBomId = null;
+          navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+          fabEl.style.display = tab === 'projects' && !state.openBomId ? 'grid' : 'none';
+          render();
+        }
+
+        function render() {
+          if (state.tab === 'search') {
+            const q = state.query.trim().toLowerCase();
+            const list = PARTS.filter((p) => {
+              if (state.activeFilter === 'DigiKey' && p.dist !== 'DigiKey') return false;
+              if (state.activeFilter === 'Mouser' && p.dist !== 'Mouser') return false;
+              if (state.activeFilter === '0402' && p.fp !== '0402') return false;
+              if (q && !p.mpn.toLowerCase().includes(q) && !p.spec.toLowerCase().includes(q) && !p.mfr.toLowerCase().includes(q)) return false;
+              return true;
+            });
+
+            bodyEl.innerHTML = `
+              <div class="pf-search-box">
+                <span>🔍</span>
+                <input type="text" id="pfSearchInput" value="${state.query}" placeholder="Search MPN, spec, or part (e.g., 10k 0603, LM358, MOSFET)" />
+              </div>
+
+              <div class="pf-chips">
+                ${['In Stock', 'DigiKey', 'Mouser', 'Active', '0402']
+                  .map(
+                    (f) => `<button type="button" class="pf-chip${state.activeFilter === f ? ' active' : ''}" data-pfilter="${f}">${f}</button>`
+                  )
+                  .join('')}
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:#52606d;margin-bottom:10px;padding:0 2px;">
+                <span>${list.length === PARTS.length ? '40 parts' : list.length + ' parts'}</span>
+                <span style="color:#165b81;font-weight:700;">⇅ Relevance</span>
+              </div>
+
+              ${list
+                .map((p) => {
+                  const inCmp = state.compareIds.includes(p.mpn);
+                  return `
+                    <div class="pf-card">
+                      <div class="pf-part-top">
+                        <div class="pf-part-thumb">${partSvg(p.fp)}</div>
+                        <div>
+                          <div class="pf-mpn">${p.mpn}</div>
+                          <div class="pf-mfr">${p.mfr}</div>
+                          <div class="pf-badge-row">
+                            <span class="pf-badge-fp">${p.fp}</span>
+                            <span class="pf-badge-act">Active</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="pf-spec">${p.spec}</div>
+                      <div class="pf-price-row">
+                        <div>
+                          <div style="font-size:0.78rem;font-weight:700;color:#2a3b8f;">Stock: ${p.stock}</div>
+                          <div style="font-size:0.7rem;color:#52606d;">${p.dist}: ${p.stock}</div>
+                        </div>
+                        <div style="text-align:right;">
+                          <div style="font-size:0.84rem;font-weight:800;color:#165b81;">$${p.price.toFixed(3)} / ea</div>
+                          <div style="font-size:0.7rem;color:#52606d;">${p.price100}</div>
+                        </div>
+                      </div>
+                      <div class="pf-actions">
+                        <button type="button" class="pf-outline-btn${inCmp ? ' selected' : ''}" data-cmp="${p.mpn}">⇄ ${inCmp ? 'In Compare' : 'Compare'}</button>
+                        <button type="button" class="pf-outline-btn" data-bom="${p.mpn}">🛒 Add to BOM</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            `;
+          } else if (state.tab === 'compare') {
+            const selected = PARTS.filter((p) => state.compareIds.includes(p.mpn));
+            bodyEl.innerHTML = `
+              <h2 class="pf-page-title">Compare Parts (${selected.length}/4)</h2>
+              ${
+                selected.length < 2
+                  ? `
+                    <div style="text-align:center;padding:88px 16px 20px;">
+                      <div style="font-size:2rem;color:#165b81;margin-bottom:8px;">⇄</div>
+                      <div style="font-size:0.96rem;font-weight:700;margin-bottom:6px;">Select 2 to 4 parts to compare</div>
+                      <p style="font-size:0.78rem;color:#52606d;line-height:1.5;margin:0 0 18px;">
+                        Tap Compare on any part card in Search to inspect parametric specs, stock, and tiered pricing side-by-side.
+                      </p>
+                      <div style="display:flex;gap:10px;justify-content:center;">
+                        <button type="button" class="pf-solid-btn" id="pfBrowseBtn">Browse Parts</button>
+                        <button type="button" class="pf-outline-btn" id="pfSample3Btn">Load Sample 3-Way</button>
+                      </div>
+                    </div>
+                  `
+                  : `
+                    <table class="pf-cmp-table">
+                      <thead>
+                        <tr>
+                          <th>Spec</th>
+                          ${selected.map((p) => `<th>${p.mpn.slice(0, 10)}</th>`).join('')}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td><strong>Mfr</strong></td>${selected.map((p) => `<td>${p.mfr}</td>`).join('')}</tr>
+                        <tr><td><strong>Pkg</strong></td>${selected.map((p) => `<td>${p.fp}</td>`).join('')}</tr>
+                        <tr><td><strong>Stock</strong></td>${selected.map((p) => `<td>${p.stock}</td>`).join('')}</tr>
+                        <tr><td><strong>Dist</strong></td>${selected.map((p) => `<td>${p.dist}</td>`).join('')}</tr>
+                        <tr><td><strong>1 ea</strong></td>${selected.map((p) => `<td>$${p.price.toFixed(3)}</td>`).join('')}</tr>
+                        <tr><td><strong>@100</strong></td>${selected.map((p) => `<td>${p.price100}</td>`).join('')}</tr>
+                      </tbody>
+                    </table>
+                    <button type="button" class="pf-outline-btn" id="pfClearCmp" style="width:100%;margin-top:12px;">Clear Comparison</button>
+                  `
+              }
+            `;
+          } else if (state.tab === 'projects') {
+            const openBom = state.boms.find((b) => b.id === state.openBomId);
+            fabEl.style.display = openBom ? 'none' : 'grid';
+            if (openBom) {
+              const t = bomTotals(openBom);
+              bodyEl.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                  <button type="button" id="pfBackBoms" class="pf-outline-btn" style="padding:6px 12px;">← Projects</button>
+                  <strong style="font-size:0.84rem;color:#165b81;">Split-Cart: $${t.total.toFixed(2)}</strong>
+                </div>
+                <h2 class="pf-page-title" style="margin-top:0;">${openBom.name}</h2>
+                <div style="font-size:0.76rem;color:#52606d;margin-bottom:12px;">${t.lines} line items &middot; ${t.pcs} pcs total</div>
+                ${
+                  openBom.items.length
+                    ? openBom.items
+                        .map(
+                          (it, idx) => `
+                          <div class="pf-card" style="padding:11px 12px;">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                              <div>
+                                <div class="pf-mpn" style="font-size:0.85rem;">${it.mpn}</div>
+                                <div class="pf-mfr">${it.mfr} &middot; ${it.dist}</div>
+                              </div>
+                              <strong style="color:#165b81;font-size:0.82rem;">$${(it.qty * it.unitPrice).toFixed(2)}</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                              <div style="display:flex;align-items:center;gap:8px;">
+                                <button type="button" class="pf-chip" data-qty="${idx}:-1" style="padding:3px 9px;">−</button>
+                                <strong style="font-size:0.82rem;">${it.qty} pcs</strong>
+                                <button type="button" class="pf-chip" data-qty="${idx}:1" style="padding:3px 9px;">+</button>
+                              </div>
+                              <button type="button" data-rm-line="${idx}" style="border:none;background:transparent;color:#52606d;cursor:pointer;">🗑</button>
+                            </div>
+                          </div>
+                        `
+                        )
+                        .join('')
+                    : `<div class="pf-card" style="text-align:center;color:#52606d;font-size:0.8rem;">No parts yet. Tap "Add to BOM" in Search!</div>`
+                }
+              `;
+            } else {
+              bodyEl.innerHTML = `
+                <h2 class="pf-page-title">Projects (BOMs)</h2>
+                ${state.boms
+                  .map((b) => {
+                    const t = bomTotals(b);
+                    return `
+                    <div class="pf-card" data-open-bom="${b.id}" style="cursor:pointer;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <strong style="font-size:0.95rem;">${b.name}</strong>
+                        <button type="button" data-del-bom="${b.id}" style="border:none;background:transparent;color:#52606d;cursor:pointer;">🗑</button>
+                      </div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;">
+                        <span style="color:#52606d;">${t.lines} line items &middot; ${t.pcs} pcs</span>
+                        <strong style="color:#165b81;">Split-Cart: $${t.total.toFixed(2)} &rsaquo;</strong>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join('')}
+              `;
+            }
+          } else if (state.tab === 'settings') {
+            bodyEl.innerHTML = `
+              <h2 class="pf-page-title">API Settings</h2>
+              <div class="pf-card">
+                <strong style="font-size:0.9rem;display:block;margin-bottom:4px;">Data Source</strong>
+                <div style="font-size:0.74rem;color:#52606d;margin-bottom:10px;">Direct API runs directly from your phone over Wi-Fi/5G without needing a PC server.</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                  ${['Direct API (On-Device)', 'Mock Catalog', 'Backend Proxy']
+                    .map(
+                      (s) =>
+                        `<button type="button" class="pf-chip${state.dataSource === s ? ' active' : ''}" data-ds="${s}">${
+                          state.dataSource === s ? '✓ ' : ''
+                        }${s}</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="pf-card">
+                <strong style="font-size:0.88rem;display:block;margin-bottom:4px;">DigiKey Product Information v4</strong>
+                <div style="font-size:0.7rem;color:#52606d;">Client ID</div>
+                <input type="password" class="pf-input" value="redacted-client-id" readonly />
+                <div style="font-size:0.7rem;color:#52606d;">Client Secret</div>
+                <input type="password" class="pf-input" value="redacted-client-secret" readonly />
+              </div>
+
+              <div class="pf-card">
+                <strong style="font-size:0.88rem;display:block;margin-bottom:4px;">Mouser Search API</strong>
+                <div style="font-size:0.7rem;color:#52606d;">Mouser Search API Key</div>
+                <input type="password" class="pf-input" value="redacted-mouser-key" readonly />
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button type="button" class="pf-solid-btn" id="pfSaveKeys">💾 Save Keys</button>
+                <button type="button" class="pf-outline-btn" id="pfTestApis">📡 Test APIs</button>
+              </div>
+            `;
+          }
+        }
+
+        navBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+        fabEl.addEventListener('click', () => {
+          state.boms.push({ id: Date.now(), name: `PCB Project #${state.boms.length + 1}`, items: [] });
+          render();
+          showToast('Created new BOM project');
+        });
+
+        bodyEl.addEventListener('input', (e) => {
+          if (e.target.id === 'pfSearchInput') {
+            state.query = e.target.value;
+            render();
+            const el = document.getElementById('pfSearchInput');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          }
+        });
+
+        bodyEl.addEventListener('click', (e) => {
+          const fBtn = e.target.closest('[data-pfilter]');
+          if (fBtn) {
+            state.activeFilter = state.activeFilter === fBtn.dataset.pfilter ? '' : fBtn.dataset.pfilter;
+            render();
+            return;
+          }
+          const cBtn = e.target.closest('[data-cmp]');
+          if (cBtn) {
+            const mpn = cBtn.dataset.cmp;
+            if (state.compareIds.includes(mpn)) {
+              state.compareIds = state.compareIds.filter((id) => id !== mpn);
+            } else if (state.compareIds.length < 4) {
+              state.compareIds.push(mpn);
+              showToast(`Added ${mpn} to Compare (${state.compareIds.length}/4)`);
+            }
+            render();
+            return;
+          }
+          const bBtn = e.target.closest('[data-bom]');
+          if (bBtn) {
+            const part = PARTS.find((p) => p.mpn === bBtn.dataset.bom);
+            if (part && state.boms[0]) {
+              const existing = state.boms[0].items.find((it) => it.mpn === part.mpn);
+              if (existing) {
+                existing.qty += 10;
+              } else {
+                state.boms[0].items.push({ mpn: part.mpn, mfr: part.mfr, dist: part.dist, qty: 10, unitPrice: part.price });
+              }
+              showToast(`Added ${part.mpn} to ${state.boms[0].name}`);
+            }
+            return;
+          }
+          if (e.target.id === 'pfBrowseBtn') {
+            setTab('search');
+            return;
+          }
+          if (e.target.id === 'pfSample3Btn') {
+            state.compareIds = PARTS.slice(0, 3).map((p) => p.mpn);
+            render();
+            return;
+          }
+          if (e.target.id === 'pfClearCmp') {
+            state.compareIds = [];
+            render();
+            return;
+          }
+          if (e.target.id === 'pfBackBoms') {
+            state.openBomId = null;
+            render();
+            return;
+          }
+          const qtyBtn = e.target.closest('[data-qty]');
+          if (qtyBtn) {
+            const openBom = state.boms.find((b) => b.id === state.openBomId);
+            if (openBom) {
+              const [idxStr, deltaStr] = qtyBtn.dataset.qty.split(':');
+              const it = openBom.items[parseInt(idxStr, 10)];
+              if (it) {
+                it.qty = Math.max(1, it.qty + parseInt(deltaStr, 10));
+                render();
+              }
+            }
+            return;
+          }
+          const rmLine = e.target.closest('[data-rm-line]');
+          if (rmLine) {
+            const openBom = state.boms.find((b) => b.id === state.openBomId);
+            if (openBom) {
+              openBom.items.splice(parseInt(rmLine.dataset.rmLine, 10), 1);
+              render();
+            }
+            return;
+          }
+          const delBom = e.target.closest('[data-del-bom]');
+          if (delBom) {
+            e.stopPropagation();
+            state.boms = state.boms.filter((b) => String(b.id) !== delBom.dataset.delBom);
+            render();
+            return;
+          }
+          const openBomCard = e.target.closest('[data-open-bom]');
+          if (openBomCard) {
+            state.openBomId = parseInt(openBomCard.dataset.openBom, 10);
+            render();
+            return;
+          }
+          const dsBtn = e.target.closest('[data-ds]');
+          if (dsBtn) {
+            state.dataSource = dsBtn.dataset.ds;
+            render();
+            return;
+          }
+          if (e.target.id === 'pfSaveKeys') {
+            showToast('API settings saved locally');
+            return;
+          }
+          if (e.target.id === 'pfTestApis') {
+            showToast('DigiKey v4 & Mouser APIs connected ✓');
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

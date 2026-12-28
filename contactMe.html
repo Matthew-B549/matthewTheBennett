@@ -78,7 +78,11 @@
               <form id="contactForm">
                 <input type="hidden" name="access_key" value="5d701d3e-b33a-48b9-9202-a39bb211c9c8" />
                 <input type="hidden" name="subject" value="New Contact Message — matthewthebennett.com" />
-                <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
+                <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                <div style="position: absolute; left: -9999px; opacity: 0; height: 0; overflow: hidden;" aria-hidden="true">
+                  <label for="contactWebsite">Leave this field blank</label>
+                  <input type="text" id="contactWebsite" name="hp_website" tabindex="-1" autocomplete="off" />
+                </div>
 
                 <div class="form-grid">
                   <div class="form-group">
@@ -159,6 +163,13 @@
 
       contactForm.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        const botCheckbox = contactForm.querySelector('input[name="botcheck"]');
+        const botText = document.getElementById("contactWebsite");
+        if ((botCheckbox && botCheckbox.checked) || (botText && botText.value.trim() !== "")) {
+          contactForm.reset();
+          return;
+        }
 
         const name = document.getElementById("contactName").value.trim();
         contactSubmitBtn.disabled = true;

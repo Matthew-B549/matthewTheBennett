@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Concert Whiz — Interactive Phone Preview</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>(function(){var t=localStorage.getItem('site-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+    <style>
+      .preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 48px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 32px;
+        }
+      }
+
+      .preview-info {
+        max-width: 460px;
+      }
+
+      .preview-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-highlights .hl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 8px;
+      }
+
+      /* Android Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .phone-bezel {
+        width: 382px;
+        max-width: calc(100vw - 24px);
+        background: #141824;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.28),
+          0 0 0 2px #2b3248,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 750px;
+        max-height: 84vh;
+        background: #f9fafe;
+        border-radius: 34px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #111827;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        position: relative;
+      }
+
+      .android-status {
+        height: 30px;
+        background: #ffffff;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #111827;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .camera-punch {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #141824;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .cw-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px 14px 20px;
+        scrollbar-width: thin;
+      }
+
+      .cw-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .cw-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      .cw-sub {
+        font-size: 0.73rem;
+        color: #5b6478;
+        margin-top: 2px;
+      }
+
+      .cw-pill-row {
+        display: flex;
+        gap: 7px;
+        overflow-x: auto;
+        margin-bottom: 10px;
+        scrollbar-width: none;
+      }
+
+      .cw-pill-row::-webkit-scrollbar {
+        display: none;
+      }
+
+      .cw-chip {
+        padding: 6px 12px;
+        border-radius: 9px;
+        border: 1px solid #8c93a4;
+        background: #ffffff;
+        color: #1f2937;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .cw-chip.active {
+        background: #e8e3fa;
+        border-color: transparent;
+        color: #2c1e6e;
+      }
+
+      .cw-demo-banner {
+        background: #e8e3fa;
+        color: #2c1e6e;
+        border-radius: 14px;
+        padding: 10px 12px;
+        font-size: 0.74rem;
+        line-height: 1.45;
+        margin-bottom: 12px;
+      }
+
+      /* Concert Card */
+      .cw-card {
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 13px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+      }
+
+      .cw-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .cw-note-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #e8e3fa;
+        color: #2c1e6e;
+        display: grid;
+        place-items: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+      }
+
+      .cw-badge-fav {
+        background: #5046e5;
+        color: #ffffff;
+        font-size: 0.67rem;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .cw-badge-genre {
+        background: #0d9488;
+        color: #ffffff;
+        font-size: 0.67rem;
+        font-weight: 700;
+        padding: 4px 9px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .cw-tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin: 8px 0 10px;
+      }
+
+      .cw-tag {
+        font-size: 0.66rem;
+        font-weight: 600;
+        background: #f1f3f9;
+        color: #374151;
+        padding: 3px 8px;
+        border-radius: 7px;
+      }
+
+      .cw-tag--indigo {
+        background: #ece9fc;
+        color: #4338ca;
+      }
+
+      .cw-card-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .cw-ticket-btn {
+        background: #5046e5;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      /* Search Box */
+      .cw-search-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1.2px solid #8c93a4;
+        border-radius: 8px;
+        padding: 9px 12px;
+        background: #ffffff;
+        margin-bottom: 10px;
+      }
+
+      .cw-search-box input {
+        border: none;
+        outline: none;
+        background: transparent;
+        width: 100%;
+        font-size: 0.82rem;
+        color: #111827;
+      }
+
+      /* My Data Sub-tabs */
+      .cw-import-btn {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: none;
+        background: #e8e3fa;
+        color: #1f164d;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        margin-bottom: 10px;
+      }
+
+      .cw-subtabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 10px;
+      }
+
+      .cw-subtab {
+        padding: 8px 4px;
+        border: none;
+        background: transparent;
+        color: #5b6478;
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        border-bottom: 2.5px solid transparent;
+      }
+
+      .cw-subtab.active {
+        color: #5046e5;
+        border-bottom-color: #5046e5;
+      }
+
+      .cw-row-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 10px 11px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+        box-shadow: 0 1px 4px rgba(17, 24, 39, 0.05);
+      }
+
+      .cw-art {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .cw-stat-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+
+      .cw-stat-card {
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 12px;
+        box-shadow: 0 1px 5px rgba(17, 24, 39, 0.05);
+      }
+
+      .cw-genre-bar-bg {
+        height: 5px;
+        border-radius: 999px;
+        background: #e8e3fa;
+        overflow: hidden;
+        margin: 4px 0 10px;
+      }
+
+      .cw-genre-bar-fill {
+        height: 100%;
+        background: #5046e5;
+        border-radius: 999px;
+      }
+
+      /* Bottom Nav */
+      .cw-navbar {
+        background: #f2eff9;
+        padding: 7px 6px 4px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        flex-shrink: 0;
+      }
+
+      .cw-nav-item {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        color: #4b5563;
+        font-size: 0.67rem;
+        font-weight: 700;
+      }
+
+      .cw-nav-pill {
+        width: 52px;
+        height: 28px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 0.92rem;
+      }
+
+      .cw-nav-item.active {
+        color: #111827;
+      }
+
+      .cw-nav-item.active .cw-nav-pill {
+        background: #dfd8f8;
+      }
+
+      .android-home-bar {
+        height: 16px;
+        background: #f2eff9;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .android-home-bar span {
+        width: 110px;
+        height: 4px;
+        border-radius: 999px;
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="section" style="padding: 40px 0 56px;">
+        <div class="container">
+          <div class="preview-layout">
+            <div class="preview-info">
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive Web Preview
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                <img src="images/apps/concertWhiz.png" alt="Concert Whiz logo" class="app-icon" />
+                <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">Concert Whiz</h1>
+              </div>
+              <p class="hero-lead" style="font-size: 1.02rem;">
+                Try a live phone-sized web preview of my concert recommendation &amp; music taste tracking Android app.
+              </p>
+
+              <ul class="preview-highlights">
+                <li><span class="hl-dot"></span><span>Filter personalized shows in <strong>For You</strong> by Favorite Artist or Genre Match</span></li>
+                <li><span class="hl-dot"></span><span>Search concerts by artist, venue, or genre chip in <strong>Search</strong></span></li>
+                <li><span class="hl-dot"></span><span>Explore <strong>My Data</strong> across all 3 sub-tabs: <strong>Artists (156)</strong>, <strong>Songs (1566)</strong>, and <strong>Stats</strong></span></li>
+                <li><span class="hl-dot"></span><span>Switch your target city and drag the <strong>Travel Radius</strong> slider (10&ndash;200 mi) in <strong>Settings</strong></span></li>
+              </ul>
+
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/concertWhiz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Android Repo &amp; APK
+                </a>
+                <a href="antigravityApps.html" class="btn btn-secondary">Back to Antigravity Apps</a>
+              </div>
+            </div>
+
+            <!-- Phone Frame -->
+            <div class="phone-stage">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="android-status">
+                    <span>5:49</span>
+                    <span class="camera-punch" aria-hidden="true"></span>
+                    <span>5G &nbsp; 80%</span>
+                  </div>
+
+                  <div class="cw-body" id="cwBody"></div>
+
+                  <nav class="cw-navbar" aria-label="Concert Whiz tabs">
+                    <button type="button" class="cw-nav-item active" data-tab="foryou">
+                      <span class="cw-nav-pill">✨</span>
+                      <span>For You</span>
+                    </button>
+                    <button type="button" class="cw-nav-item" data-tab="search">
+                      <span class="cw-nav-pill">🔍</span>
+                      <span>Search</span>
+                    </button>
+                    <button type="button" class="cw-nav-item" data-tab="mydata">
+                      <span class="cw-nav-pill">🎵</span>
+                      <span>My Data</span>
+                    </button>
+                    <button type="button" class="cw-nav-item" data-tab="settings">
+                      <span class="cw-nav-pill">⚙️</span>
+                      <span>Settings</span>
+                    </button>
+                  </nav>
+
+                  <div class="android-home-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+                Interactive HTML preview modeled after the Android Jetpack Compose app
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      (function () {
+        const SHOWS = [
+          {
+            artist: 'Tame Impala',
+            tour: 'Tame Impala: Currents & Beyond Tour',
+            reason: 'In your artists (Now Playing)',
+            badge: 'Favorite Artist',
+            type: 'fav',
+            date: 'Tue, Jan 5, 2027 · 20:00',
+            venue: 'Moody Center',
+            dist: '3.2 mi',
+            tags: ['Psychedelic Rock', 'Indie Rock'],
+            price: 'From $68 · Avg $128',
+            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/64/48/5c/64485cc9-968c-68cc-764e-9a7c71733def/00602567155454.rgb.jpg/300x300bb.jpg',
+          },
+          {
+            artist: 'Parcels',
+            tour: 'Parcels Live in Boston',
+            reason: 'Matches Indie Pop',
+            badge: 'Genre Match',
+            type: 'genre',
+            date: 'Sun, Jan 17, 2027 · 20:00',
+            venue: 'ACL Live at The Moody Theater',
+            dist: '2.4 mi',
+            tags: ['Nu-Disco', 'Funk', 'Indie Pop'],
+            price: 'From $45 · Avg $74',
+            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/36/11/93/361193a9-3693-4979-279c-936eb07fb342/5056556130994_cover.jpg/300x300bb.jpg',
+          },
+          {
+            artist: 'Foo Fighters',
+            tour: 'Everything or Nothing Tour',
+            reason: 'Matches Rock (73 plays)',
+            badge: 'Genre Match',
+            type: 'genre',
+            date: 'Fri, Feb 12, 2027 · 19:30',
+            venue: 'TD Garden',
+            dist: '4.1 mi',
+            tags: ['Rock', 'Alternative'],
+            price: 'From $89 · Avg $164',
+            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ed/bd/f6/edbdf65c-e3db-17a8-b909-4f4cd708b653/886448658054.jpg/300x300bb.jpg',
+          },
+        ];
+
+        const ARTISTS = [
+          { name: 'Red Hot Chili Peppers', plays: 131, genre: 'Rock', bg: '#b91c1c', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fc/3b/76/fc3b7615-33f6-1bcd-4823-9745ce20a7bf/artwork.jpg/300x300bb.jpg' },
+          { name: 'Nirvana', plays: 109, genre: 'Rock', bg: '#0284c7', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/19/7a/58/197a5870-618b-446f-a193-ca4a84502adc/190295781163.jpg/300x300bb.jpg' },
+          { name: 'Foo Fighters', plays: 73, genre: 'Rock', bg: '#1e3a5f', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ed/bd/f6/edbdf65c-e3db-17a8-b909-4f4cd708b653/886448658054.jpg/300x300bb.jpg' },
+          { name: 'Soundgarden', plays: 63, genre: 'Hard Rock', bg: '#18181b', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ae/b6/d6/aeb6d672-2004-41eb-ccba-e2964643a2bc/06UMGIM18607.rgb.jpg/300x300bb.jpg' },
+          { name: 'John Fogerty', plays: 55, genre: 'Rock', bg: '#78350f', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/36/51/62/36516278-bdca-b907-1d4e-7558b4bdf9d8/25CRGIM51047.rgb.jpg/300x300bb.jpg' },
+          { name: 'Blue Oyster Cult', plays: 53, genre: 'Hard Rock', bg: '#312e81', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/53/68/f3/5368f34c-7e41-3e4c-d2c5-0f0447c23f07/dj.diysopyd.jpg/300x300bb.jpg' },
+          { name: 'Linkin Park', plays: 53, genre: 'Rock', bg: '#475569', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/53/a7/7f/53a77fab-c54c-a57b-8130-248fc12d0c80/093624948995.jpg/300x300bb.jpg' },
+        ];
+
+        const SONGS = [
+          { title: 'Rotten Apple', sub: 'Alice In Chains · Jar Of Flies', plays: '6x', bg: '#dc2626', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/bd/d6/37/bdd6373e-dc26-e86e-1d31-9bb1f7656968/5099747485527.jpg/300x300bb.jpg' },
+          { title: 'Paint It Black', sub: 'The Rolling Stones · Aftermath', plays: '5x', bg: '#1e40af', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/29/b7/81/29b781e5-3773-c87e-c6a8-82581e53d270/13ABKIM00053.rgb.jpg/300x300bb.jpg' },
+          { title: 'Nutshell', sub: 'Alice In Chains · Jar Of Flies', plays: '4x', bg: '#e8e3fa', dark: true, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/bd/d6/37/bdd6373e-dc26-e86e-1d31-9bb1f7656968/5099747485527.jpg/300x300bb.jpg' },
+          { title: 'Astronomy', sub: 'Blue Oyster Cult · Secret Treaties', plays: '4x', bg: '#334155', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2c/1f/07/2c1f0792-ae45-c6d9-0963-76f7d47dd804/dj.swpfhwke.jpg/300x300bb.jpg' },
+          { title: 'Have You Ever Seen The Rain', sub: 'Creedence Clearwater Revival', plays: '4x', bg: '#7c2d12', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6d/79/6c/6d796cfd-722a-d61d-4f67-1cc28162a0fc/00888072319141.rgb.jpg/300x300bb.jpg' },
+          { title: 'Hotel California', sub: 'Eagles · Hotel California', plays: '4x', bg: '#e8e3fa', dark: true, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg/300x300bb.jpg' },
+        ];
+
+        const state = {
+          tab: 'foryou',
+          forYouFilter: 'all',
+          searchQuery: '',
+          searchGenre: '',
+          dataSub: 'artists',
+          dataQuery: '',
+          city: 'Boston, Massachusetts',
+          radius: 50,
+        };
+
+        const bodyEl = document.getElementById('cwBody');
+        const navBtns = document.querySelectorAll('.cw-nav-item');
+
+        function setTab(tab) {
+          state.tab = tab;
+          navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+          render();
+        }
+
+        function renderShowCard(s) {
+          return `
+            <div class="cw-card">
+              <div class="cw-card-top">
+                <div style="display:flex;gap:10px;min-width:0;">
+                  ${
+                    s.art
+                      ? `<img src="${s.art}" alt="${s.artist}" class="cw-note-icon" style="object-fit:cover;" />`
+                      : `<div class="cw-note-icon">♪</div>`
+                  }
+                  <div style="min-width:0;">
+                    <div style="font-size:0.95rem;font-weight:800;">${s.artist}</div>
+                    <div style="font-size:0.74rem;color:#5b6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.tour}</div>
+                  </div>
+                </div>
+                <span class="${s.type === 'fav' ? 'cw-badge-fav' : 'cw-badge-genre'}">${s.badge}</span>
+              </div>
+              <div style="font-size:0.74rem;font-weight:700;color:#5046e5;margin-bottom:6px;">${s.reason}</div>
+              <div style="font-size:0.74rem;color:#1f2937;margin-bottom:3px;">📅 ${s.date}</div>
+              <div style="font-size:0.74rem;color:#5b6478;">📍 ${s.venue} &mdash; ${state.city} &middot; ${s.dist}</div>
+              <div class="cw-tag-row">
+                ${s.tags.map((t) => `<span class="cw-tag">${t}</span>`).join('')}
+                <span class="cw-tag cw-tag--indigo">Demo</span>
+                <span class="cw-tag cw-tag--indigo">SeatGeek</span>
+              </div>
+              <div class="cw-card-foot">
+                <div style="font-size:0.8rem;font-weight:700;">🎟 <span style="margin-left:3px;">${s.price}</span></div>
+                <button type="button" class="cw-ticket-btn">Tickets ↗</button>
+              </div>
+            </div>
+          `;
+        }
+
+        function render() {
+          if (state.tab === 'foryou') {
+            const list = SHOWS.filter((s) => state.forYouFilter === 'all' || s.type === state.forYouFilter);
+            bodyEl.innerHTML = `
+              <div class="cw-header">
+                <div>
+                  <h2 class="cw-title">Concert Whiz</h2>
+                  <div class="cw-sub">For You &middot; ${state.city} (${state.radius} mi)</div>
+                </div>
+                <div style="display:flex;gap:10px;font-size:1rem;color:#4b5563;"><span>🗺</span><span>↻</span></div>
+              </div>
+
+              <div class="cw-pill-row">
+                <span class="cw-chip">📍 ${state.city} &middot; ${state.radius} mi</span>
+                <span class="cw-chip">156 artists tracked</span>
+              </div>
+
+              <div class="cw-pill-row">
+                <button type="button" class="cw-chip${state.forYouFilter === 'all' ? ' active' : ''}" data-fy="all">All (8)</button>
+                <button type="button" class="cw-chip${state.forYouFilter === 'fav' ? ' active' : ''}" data-fy="fav">Favorite Artist (1)</button>
+                <button type="button" class="cw-chip${state.forYouFilter === 'genre' ? ' active' : ''}" data-fy="genre">Genre Match (6)</button>
+              </div>
+
+              <div class="cw-demo-banner">
+                <strong>ⓘ</strong> Demo mode active. Add a SeatGeek API key in <code>local.properties</code> for live shows.
+              </div>
+
+              ${list.map(renderShowCard).join('')}
+            `;
+          } else if (state.tab === 'search') {
+            const q = (state.searchQuery || state.searchGenre).trim().toLowerCase();
+            const matches = q
+              ? SHOWS.filter(
+                  (s) =>
+                    s.artist.toLowerCase().includes(q) ||
+                    s.venue.toLowerCase().includes(q) ||
+                    s.tags.join(' ').toLowerCase().includes(q)
+                )
+              : [];
+
+            bodyEl.innerHTML = `
+              <h2 class="cw-title">Search Concerts</h2>
+              <div class="cw-sub" style="margin-bottom:10px;">Within ${state.radius} mi of ${state.city}</div>
+              <div class="cw-search-box">
+                <span>🔍</span>
+                <input type="text" id="cwSearch" value="${state.searchQuery}" placeholder="Search by artist, venue, or genre..." />
+              </div>
+              <div class="cw-pill-row">
+                ${['Rock', 'Indie', 'Pop', 'Hip-Hop', 'Electronic']
+                  .map(
+                    (g) => `<button type="button" class="cw-chip${state.searchGenre === g ? ' active' : ''}" data-sgenre="${g}">${g}</button>`
+                  )
+                  .join('')}
+              </div>
+              ${
+                q
+                  ? matches.length
+                    ? matches.map(renderShowCard).join('')
+                    : `<div style="text-align:center;color:#6b7280;font-size:0.82rem;padding:48px 12px;">No demo concerts matched "${state.searchQuery || state.searchGenre}". Try Rock or Indie!</div>`
+                  : `<div style="text-align:center;padding:96px 20px 20px;">
+                      <div style="font-size:2rem;color:#7c6fff;margin-bottom:8px;">🔍</div>
+                      <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">Find upcoming shows</div>
+                      <div style="font-size:0.78rem;color:#5b6478;line-height:1.5;">Type an artist name or tap a genre chip above to search concerts near ${state.city}.</div>
+                    </div>`
+              }
+            `;
+          } else if (state.tab === 'mydata') {
+            const pinnedCount = ARTISTS.filter((a) => a.pinned).length;
+            let subContent = '';
+
+            if (state.dataSub === 'artists') {
+              const q = state.dataQuery.trim().toLowerCase();
+              const list = ARTISTS.filter((a) => !q || a.name.toLowerCase().includes(q) || a.genre.toLowerCase().includes(q));
+              subContent = `
+                <div class="cw-search-box">
+                  <span>🔍</span>
+                  <input type="text" id="cwDataSearch" value="${state.dataQuery}" placeholder="Filter artists or genres..." />
+                </div>
+                ${list
+                  .map(
+                    (a) => `
+                    <div class="cw-row-card">
+                      ${
+                        a.art
+                          ? `<img src="${a.art}" alt="${a.name}" class="cw-art" style="object-fit:cover;" />`
+                          : `<div class="cw-art" style="background:${a.bg};">${a.name.slice(0, 2).toUpperCase()}</div>`
+                      }
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.86rem;font-weight:700;">${a.name}</div>
+                        <div style="font-size:0.72rem;color:#5b6478;">YT Music &middot; ${a.plays} plays</div>
+                        <div style="font-size:0.7rem;font-weight:700;color:#5046e5;">${a.genre}</div>
+                      </div>
+                      <button type="button" data-pin-artist="${a.name}" style="border:none;background:transparent;cursor:pointer;font-size:0.95rem;opacity:${a.pinned ? 1 : 0.45};" title="Pin favorite">📌</button>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              `;
+            } else if (state.dataSub === 'songs') {
+              const q = state.dataQuery.trim().toLowerCase();
+              const list = SONGS.filter((s) => !q || s.title.toLowerCase().includes(q) || s.sub.toLowerCase().includes(q));
+              subContent = `
+                <div class="cw-search-box">
+                  <span>🔍</span>
+                  <input type="text" id="cwDataSearch" value="${state.dataQuery}" placeholder="Filter songs, artists, or albums..." />
+                </div>
+                ${list
+                  .map(
+                    (s) => `
+                    <div class="cw-row-card">
+                      ${
+                        s.art
+                          ? `<img src="${s.art}" alt="${s.title}" class="cw-art" style="object-fit:cover;" />`
+                          : `<div class="cw-art" style="background:${s.bg};color:${s.dark ? '#2c1e6e' : '#fff'};">♪</div>`
+                      }
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.title}</div>
+                        <div style="font-size:0.7rem;color:#5b6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.sub}</div>
+                        <div style="font-size:0.68rem;font-weight:700;color:#5046e5;">YT Music &middot; ${s.plays}</div>
+                      </div>
+                      <span style="color:#5046e5;font-size:1rem;">▶</span>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              `;
+            } else {
+              const genres = [
+                { name: 'Rock', pct: 42, count: 40 },
+                { name: 'Alternative', pct: 29, count: 54 },
+                { name: 'Hard Rock', pct: 14, count: 10 },
+                { name: 'Metal', pct: 5, count: 4 },
+                { name: 'Pop', pct: 5, count: 20 },
+                { name: 'Country', pct: 1, count: 3 },
+              ];
+              subContent = `
+                <div class="cw-stat-2">
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">156</div><div style="font-size:0.72rem;color:#5b6478;">Artists</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">1566</div><div style="font-size:0.72rem;color:#5b6478;">Songs</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">1635</div><div style="font-size:0.72rem;color:#5b6478;">Total Plays</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">${pinnedCount}</div><div style="font-size:0.72rem;color:#5b6478;">Pinned Favorites</div></div>
+                </div>
+                <div class="cw-card">
+                  <div style="font-size:0.95rem;font-weight:800;margin-bottom:10px;">Genres You're Into</div>
+                  ${genres
+                    .map(
+                      (g) => `
+                      <div style="display:flex;justify-content:space-between;font-size:0.74rem;">
+                        <strong>${g.name}</strong>
+                        <span style="color:#5046e5;font-weight:700;">${g.pct}% &middot; ${g.count} artists</span>
+                      </div>
+                      <div class="cw-genre-bar-bg"><div class="cw-genre-bar-fill" style="width:${Math.max(4, g.pct * 2.2)}%"></div></div>
+                    `
+                    )
+                    .join('')}
+                </div>
+              `;
+            }
+
+            bodyEl.innerHTML = `
+              <div class="cw-header">
+                <div>
+                  <h2 class="cw-title">My Data</h2>
+                  <div class="cw-sub">156 artists &middot; 1566 songs</div>
+                </div>
+                <span style="font-size:1rem;color:#4b5563;">↻</span>
+              </div>
+              <button type="button" class="cw-import-btn">📄 Import YT Music Takeout (CSV / JSON)</button>
+              <div class="cw-subtabs">
+                <button type="button" class="cw-subtab${state.dataSub === 'artists' ? ' active' : ''}" data-dsub="artists">Artists (156)</button>
+                <button type="button" class="cw-subtab${state.dataSub === 'songs' ? ' active' : ''}" data-dsub="songs">Songs (1566)</button>
+                <button type="button" class="cw-subtab${state.dataSub === 'stats' ? ' active' : ''}" data-dsub="stats">Stats</button>
+              </div>
+              ${subContent}
+            `;
+          } else if (state.tab === 'settings') {
+            const cities = ['Austin, TX', 'New York, NY', 'Los Angeles, CA', 'Chicago, IL', 'Seattle, WA', 'Nashville, TN', 'London, UK'];
+            bodyEl.innerHTML = `
+              <h2 class="cw-title" style="margin-bottom:12px;">Settings</h2>
+              <div class="cw-card">
+                <div style="font-size:0.95rem;font-weight:800;margin-bottom:3px;">Target Location</div>
+                <div style="font-size:0.74rem;font-weight:600;color:#5046e5;margin-bottom:10px;">Current: ${state.city}</div>
+                <button type="button" class="cw-import-btn" id="cwGpsBtn">⌖ Use Current GPS Location</button>
+                <div style="font-size:0.72rem;color:#5b6478;margin-bottom:6px;">Quick pick</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${cities
+                    .map(
+                      (c) => `<button type="button" class="cw-chip${state.city === c ? ' active' : ''}" data-city="${c}">${c}</button>`
+                    )
+                    .join('')}
+                </div>
+              </div>
+
+              <div class="cw-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong style="font-size:0.92rem;">Travel Radius</strong>
+                  <strong id="cwRadiusLabel" style="font-size:0.84rem;color:#5046e5;">${state.radius} miles</strong>
+                </div>
+                <input type="range" id="cwRadiusSlider" min="10" max="200" step="10" value="${state.radius}" style="width:100%;accent-color:#5046e5;" />
+                <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#5b6478;margin-top:4px;">
+                  <span>10 mi</span><span>200 mi</span>
+                </div>
+              </div>
+
+              <div class="cw-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:0.9rem;">Auto-Track Now Playing</strong>
+                  <span style="font-size:0.74rem;font-weight:700;color:#0d9488;">Active</span>
+                </div>
+                <p style="font-size:0.73rem;color:#5b6478;line-height:1.45;margin:0 0 10px;">
+                  Detects artists from YouTube Music, Spotify, and Apple Music notifications and only increments artist frequency &mdash; no song logs or play timestamps are stored.
+                </p>
+                <button type="button" class="cw-import-btn" style="margin-bottom:0;">🎧 Manage Notification Access</button>
+              </div>
+            `;
+          }
+        }
+
+        navBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+        bodyEl.addEventListener('input', (e) => {
+          if (e.target.id === 'cwSearch') {
+            state.searchQuery = e.target.value;
+            state.searchGenre = '';
+            render();
+            const el = document.getElementById('cwSearch');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          } else if (e.target.id === 'cwDataSearch') {
+            state.dataQuery = e.target.value;
+            render();
+            const el = document.getElementById('cwDataSearch');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          } else if (e.target.id === 'cwRadiusSlider') {
+            state.radius = parseInt(e.target.value, 10);
+            const lbl = document.getElementById('cwRadiusLabel');
+            if (lbl) lbl.textContent = `${state.radius} miles`;
+          }
+        });
+
+        bodyEl.addEventListener('click', (e) => {
+          const fy = e.target.closest('[data-fy]');
+          if (fy) {
+            state.forYouFilter = fy.dataset.fy;
+            render();
+            return;
+          }
+          const sg = e.target.closest('[data-sgenre]');
+          if (sg) {
+            state.searchGenre = state.searchGenre === sg.dataset.sgenre ? '' : sg.dataset.sgenre;
+            state.searchQuery = '';
+            render();
+            return;
+          }
+          const ds = e.target.closest('[data-dsub]');
+          if (ds) {
+            state.dataSub = ds.dataset.dsub;
+            state.dataQuery = '';
+            render();
+            return;
+          }
+          const pin = e.target.closest('[data-pin-artist]');
+          if (pin) {
+            const a = ARTISTS.find((x) => x.name === pin.dataset.pinArtist);
+            if (a) {
+              a.pinned = !a.pinned;
+              render();
+            }
+            return;
+          }
+          const city = e.target.closest('[data-city]');
+          if (city) {
+            state.city = city.dataset.city;
+            render();
+            return;
+          }
+          if (e.target.id === 'cwGpsBtn') {
+            state.city = 'Boston, Massachusetts';
+            render();
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

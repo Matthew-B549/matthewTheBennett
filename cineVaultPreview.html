@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CineVault — Interactive Phone Preview</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>(function(){var t=localStorage.getItem('site-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="nav.js" defer></script>
+    <style>
+      .preview-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 48px;
+        align-items: center;
+      }
+
+      @media (max-width: 920px) {
+        .preview-layout {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 32px;
+        }
+      }
+
+      .preview-info {
+        max-width: 460px;
+      }
+
+      .preview-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .preview-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 0.94rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-highlights .hl-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        margin-top: 8px;
+      }
+
+      /* Android Phone Frame */
+      .phone-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .phone-bezel {
+        width: 382px;
+        max-width: calc(100vw - 24px);
+        background: #141824;
+        border-radius: 44px;
+        padding: 12px;
+        box-shadow:
+          0 28px 60px rgba(15, 23, 42, 0.34),
+          0 0 0 2px #2b3248,
+          inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        position: relative;
+      }
+
+      .phone-screen {
+        width: 100%;
+        height: 750px;
+        max-height: 84vh;
+        background: #0d0f14;
+        border-radius: 34px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        color: #f8fafc;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        position: relative;
+      }
+
+      .android-status {
+        height: 30px;
+        background: #0d0f14;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #f8fafc;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .camera-punch {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #050608;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .cv-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 14px 18px;
+        scrollbar-width: thin;
+      }
+
+      .cv-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .cv-title-row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .cv-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        margin: 0;
+      }
+
+      .cv-count {
+        font-size: 0.76rem;
+        font-weight: 800;
+        padding: 3px 9px;
+        border-radius: 999px;
+      }
+
+      .cv-count--gold {
+        background: rgba(245, 197, 24, 0.16);
+        color: #f5c518;
+      }
+
+      .cv-count--green {
+        background: rgba(34, 197, 94, 0.16);
+        color: #22c55e;
+      }
+
+      .cv-search-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+
+      .cv-search-icon {
+        position: absolute;
+        left: 12px;
+        color: #94a3b8;
+        pointer-events: none;
+      }
+
+      .cv-search {
+        width: 100%;
+        padding: 10px 12px 10px 36px;
+        border-radius: 12px;
+        border: 1px solid #2a3242;
+        background: #151923;
+        color: #f8fafc;
+        font-size: 0.82rem;
+        outline: none;
+      }
+
+      .cv-search:focus {
+        border-color: #f5c518;
+      }
+
+      .cv-chips {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        margin-bottom: 9px;
+        scrollbar-width: none;
+      }
+
+      .cv-chips::-webkit-scrollbar {
+        display: none;
+      }
+
+      .cv-chip {
+        padding: 6px 12px;
+        border-radius: 9px;
+        border: 1px solid #2a3242;
+        background: #1a202d;
+        color: #cbd5e1;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .cv-chip.active-gold {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #0d0f14;
+        font-weight: 700;
+      }
+
+      .cv-chip.active-green {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #052e16;
+        font-weight: 700;
+      }
+
+      /* Movie Card */
+      .cv-movie-card {
+        background: #151923;
+        border: 1px solid #232a38;
+        border-radius: 16px;
+        padding: 11px;
+        display: flex;
+        gap: 11px;
+        margin-bottom: 10px;
+        position: relative;
+      }
+
+      .cv-poster {
+        width: 66px;
+        height: 98px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 6px;
+        font-weight: 800;
+        font-size: 0.66rem;
+        line-height: 1.15;
+        color: #ffffff;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+        background-size: cover;
+        background-position: center;
+      }
+
+      .cv-movie-info {
+        flex: 1;
+        min-width: 0;
+        padding-right: 26px;
+      }
+
+      .cv-movie-title {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 3px;
+        line-height: 1.25;
+      }
+
+      .cv-movie-meta {
+        font-size: 0.71rem;
+        color: #94a3b8;
+        margin-bottom: 6px;
+      }
+
+      .cv-rating-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(245, 197, 24, 0.14);
+        border: 1px solid rgba(245, 197, 24, 0.45);
+        color: #f5c518;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 7px;
+        margin-bottom: 6px;
+      }
+
+      .cv-genres {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin-bottom: 7px;
+      }
+
+      .cv-services {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .cv-service-pill {
+        font-size: 0.66rem;
+        font-weight: 600;
+        color: #e2e8f0;
+        background: #1d2331;
+        border: 1px solid #334155;
+        border-radius: 7px;
+        padding: 3px 7px;
+      }
+
+      .cv-check-btn {
+        position: absolute;
+        top: 11px;
+        right: 11px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1.8px solid #64748b;
+        background: transparent;
+        color: #64748b;
+        display: grid;
+        place-items: center;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .cv-check-btn.watched {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #052e16;
+      }
+
+      /* Discover Grid */
+      .cv-seg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #151923;
+        border: 1px solid #232a38;
+        border-radius: 12px;
+        padding: 3px;
+        margin-bottom: 10px;
+      }
+
+      .cv-seg-btn {
+        padding: 8px;
+        border: none;
+        border-radius: 9px;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .cv-seg-btn.active {
+        background: #f5c518;
+        color: #0d0f14;
+      }
+
+      .cv-tmdb-banner {
+        background: rgba(34, 197, 94, 0.1);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        color: #86efac;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 8px 10px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+      }
+
+      .cv-trending-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .cv-trend-card {
+        background: #151923;
+        border: 1px solid #232a38;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .cv-trend-art {
+        height: 156px;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        padding: 10px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: #ffffff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
+
+      .cv-trend-rate {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(13, 15, 20, 0.85);
+        color: #f5c518;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 3px 7px;
+        border-radius: 7px;
+      }
+
+      .cv-trend-body {
+        padding: 9px;
+      }
+
+      .cv-trend-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .cv-mini-btn {
+        padding: 6px 4px;
+        border-radius: 8px;
+        border: 1px solid #2c3547;
+        background: #1d2331;
+        color: #e2e8f0;
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .cv-mini-btn.active-seen {
+        background: #22c55e;
+        border-color: #22c55e;
+        color: #052e16;
+      }
+
+      .cv-mini-btn.active-watch {
+        background: #f5c518;
+        border-color: #f5c518;
+        color: #0d0f14;
+      }
+
+      /* Settings Cards */
+      .cv-panel {
+        background: #151923;
+        border: 1px solid #232a38;
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .cv-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .cv-stat-box {
+        background: #1c2230;
+        border-radius: 12px;
+        padding: 11px;
+      }
+
+      /* Bottom Nav */
+      .cv-navbar {
+        background: #121620;
+        border-top: 1px solid #1f2534;
+        padding: 7px 6px 4px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        flex-shrink: 0;
+      }
+
+      .cv-nav-item {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        cursor: pointer;
+        color: #94a3b8;
+        font-size: 0.67rem;
+        font-weight: 700;
+      }
+
+      .cv-nav-pill {
+        width: 52px;
+        height: 28px;
+        border-radius: 999px;
+        display: grid;
+        place-items: center;
+        font-size: 0.92rem;
+      }
+
+      .cv-nav-item.active {
+        color: #f5c518;
+      }
+
+      .cv-nav-item.active .cv-nav-pill {
+        background: #f5c518;
+        color: #0d0f14;
+      }
+
+      .android-home-bar {
+        height: 16px;
+        background: #121620;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+
+      .android-home-bar span {
+        width: 110px;
+        height: 4px;
+        border-radius: 999px;
+        background: #475569;
+      }
+    </style>
+  </head>
+  <body>
+    <site-nav></site-nav>
+
+    <main>
+      <section class="section" style="padding: 40px 0 56px;">
+        <div class="container">
+          <div class="preview-layout">
+            <div class="preview-info">
+              <div class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Interactive Web Preview
+              </div>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+                <img src="images/apps/CineVault.svg" alt="CineVault logo" class="app-icon" />
+                <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">CineVault</h1>
+              </div>
+              <p class="hero-lead" style="font-size: 1.02rem;">
+                Try a live phone-sized web preview of my dark-mode movie &amp; TV tracker with watchlists, streaming badges, Discover trending, and stats.
+              </p>
+
+              <ul class="preview-highlights">
+                <li><span class="hl-dot"></span><span>Filter <strong>Want to Watch</strong> and <strong>Watched</strong> lists by title, Movies/TV, or genre</span></li>
+                <li><span class="hl-dot"></span><span>Tap the checkmark on any title to move it between <strong>Watchlist</strong> and <strong>Watched</strong> (stats update live!)</span></li>
+                <li><span class="hl-dot"></span><span>Browse <strong>Discover &amp; Search</strong> and toggle <strong>Watch</strong> / <strong>Seen</strong> on trending releases</span></li>
+                <li><span class="hl-dot"></span><span>Switch your <strong>Streaming Region</strong> and inspect your watch-time stats in <strong>Settings</strong></span></li>
+              </ul>
+
+              <div class="btn-row">
+                <a
+                  href="https://github.com/Matthew-B549/CineVault"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z" />
+                  </svg>
+                  View Android Repo &amp; APK
+                </a>
+                <a href="antigravityApps.html" class="btn btn-secondary">Back to Antigravity Apps</a>
+              </div>
+            </div>
+
+            <!-- Phone Frame -->
+            <div class="phone-stage">
+              <div class="phone-bezel">
+                <div class="phone-screen">
+                  <div class="android-status">
+                    <span>5:48</span>
+                    <span class="camera-punch" aria-hidden="true"></span>
+                    <span>5G &nbsp; 80%</span>
+                  </div>
+
+                  <div class="cv-body" id="cvBody"></div>
+
+                  <nav class="cv-navbar" aria-label="CineVault tabs">
+                    <button type="button" class="cv-nav-item active" data-tab="watchlist">
+                      <span class="cv-nav-pill">🔖</span>
+                      <span>Watchlist</span>
+                    </button>
+                    <button type="button" class="cv-nav-item" data-tab="watched">
+                      <span class="cv-nav-pill">✓</span>
+                      <span>Watched</span>
+                    </button>
+                    <button type="button" class="cv-nav-item" data-tab="discover">
+                      <span class="cv-nav-pill">🧭</span>
+                      <span>Discover</span>
+                    </button>
+                    <button type="button" class="cv-nav-item" data-tab="settings">
+                      <span class="cv-nav-pill">⚙️</span>
+                      <span>Settings</span>
+                    </button>
+                  </nav>
+
+                  <div class="android-home-bar" aria-hidden="true"><span></span></div>
+                </div>
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
+                Interactive HTML preview modeled after the Android Jetpack Compose app
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script>
+      (function () {
+        const items = [
+          {
+            id: 'red',
+            title: 'RED',
+            type: 'movie',
+            meta: '2010 · 1h 51m · PG-13',
+            rating: '6.7',
+            genres: ['Action', 'Adventure', 'Comedy'],
+            services: ['Amazon Prime Video', 'YouTube TV', 'Lionsgate+'],
+            watched: false,
+            bg: 'linear-gradient(155deg,#b91c1c,#450a0a)',
+            poster: 'images/posters/red.jpg',
+          },
+          {
+            id: 'greys',
+            title: "Grey's Anatomy",
+            type: 'tv',
+            meta: 'TV · 2005 · 23 Seasons · 467 Eps · TV-14',
+            rating: '8.2',
+            genres: ['Drama'],
+            services: ['Netflix', 'Hulu', 'fuboTV'],
+            watched: false,
+            bg: 'linear-gradient(155deg,#475569,#1e293b)',
+            poster: 'images/posters/greys.jpg',
+          },
+          {
+            id: 'matrix',
+            title: 'The Matrix Reloaded',
+            type: 'movie',
+            meta: '2003 · 2h 18m · R',
+            rating: '7.1',
+            genres: ['Action', 'Thriller', 'Sci-Fi'],
+            services: ['YouTube TV'],
+            watched: false,
+            bg: 'linear-gradient(155deg,#065f46,#022c22)',
+            poster: 'images/posters/matrix.jpg',
+          },
+          {
+            id: 'hp2',
+            title: 'Harry Potter and the Deathly Hallows: Part 2',
+            type: 'movie',
+            meta: '2011 · 2h 10m · PG-13',
+            rating: '8.1',
+            genres: ['Adventure', 'Fantasy'],
+            services: ['fuboTV', 'HBO Max', 'YouTube TV'],
+            watched: true,
+            bg: 'linear-gradient(155deg,#1e3a5f,#0f172a)',
+            poster: 'images/posters/hp2.jpg',
+          },
+          {
+            id: 'hptv',
+            title: 'Harry Potter',
+            type: 'tv',
+            meta: 'TV · 2026 · 1 Season · 8 Eps · TV-PG',
+            rating: '7.2',
+            genres: ['Sci-Fi', 'Action', 'Adventure'],
+            services: ['HBO Max'],
+            watched: true,
+            bg: 'linear-gradient(155deg,#78350f,#291507)',
+            poster: 'images/posters/hptv.jpg',
+          },
+          {
+            id: 'twins',
+            title: 'Twins',
+            type: 'movie',
+            meta: '1988 · 1h 47m · PG',
+            rating: '6.1',
+            genres: ['Comedy'],
+            services: ['Amazon Prime Video', 'YouTube TV'],
+            watched: true,
+            bg: 'linear-gradient(155deg,#0284c7,#1e3a8a)',
+            poster: 'images/posters/twins.jpg',
+          },
+        ];
+
+        const trending = [
+          { id: 'avengers', title: 'Avengers: Doomsday', sub: '2026', rating: '6.6', state: 'none', bg: 'linear-gradient(160deg,#14532d,#052e16)', poster: 'images/posters/avengers.jpg' },
+          { id: 'hp_trend', title: 'Harry Potter', sub: 'TV · 2026', rating: '7.9', state: 'seen', bg: 'linear-gradient(160deg,#7c2d12,#1c1917)', poster: 'images/posters/hptv.jpg' },
+          { id: 'dune3', title: 'Dune: Part Three', sub: '2026', rating: '7.4', state: 'watch', bg: 'linear-gradient(160deg,#d97706,#78350f)', poster: 'images/posters/dune.jpg' },
+          { id: 'scrooge', title: 'Ebenezer: A Christmas Carol', sub: '2026', rating: '7.5', state: 'none', bg: 'linear-gradient(160deg,#1d4ed8,#0f172a)', poster: 'images/posters/scrooge.jpg' },
+        ];
+
+        const REGIONS = [
+          'US · United States',
+          'GB · United Kingdom',
+          'CA · Canada',
+          'RO · Romania',
+          'DE · Germany',
+          'FR · France',
+          'ES · Spain',
+          'IT · Italy',
+          'AU · Australia',
+        ];
+
+        const state = {
+          tab: 'watchlist',
+          query: '',
+          typeFilter: 'all',
+          genreFilter: 'All',
+          discoverMode: 'media',
+          region: 'US · United States',
+          baseWatchlistOffset: 52,
+          baseWatchedOffset: 190,
+        };
+
+        const bodyEl = document.getElementById('cvBody');
+        const navBtns = document.querySelectorAll('.cv-nav-item');
+
+        function setTab(tab) {
+          state.tab = tab;
+          state.query = '';
+          state.typeFilter = 'all';
+          state.genreFilter = 'All';
+          navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+          render();
+        }
+
+        function renderListTab(isWatched) {
+          const pool = items.filter((i) => i.watched === isWatched);
+          const totalCount = pool.length + (isWatched ? state.baseWatchedOffset : state.baseWatchlistOffset);
+          const q = state.query.trim().toLowerCase();
+          const filtered = pool.filter((i) => {
+            if (state.typeFilter !== 'all' && i.type !== state.typeFilter) return false;
+            if (state.genreFilter !== 'All' && !i.genres.includes(state.genreFilter)) return false;
+            if (q && !i.title.toLowerCase().includes(q) && !i.genres.join(' ').toLowerCase().includes(q) && !i.services.join(' ').toLowerCase().includes(q)) return false;
+            return true;
+          });
+
+          const activeTypeCls = isWatched ? 'active-green' : 'active-gold';
+          const genres = ['All', 'Action', 'Adventure', 'Comedy', 'Drama', 'Sci-Fi'];
+
+          bodyEl.innerHTML = `
+            <div class="cv-header">
+              <div class="cv-title-row">
+                <h2 class="cv-title">${isWatched ? 'Watched' : 'Want to Watch'}</h2>
+                <span class="cv-count ${isWatched ? 'cv-count--green' : 'cv-count--gold'}">${totalCount}</span>
+              </div>
+              <div style="display:flex;gap:12px;color:#cbd5e1;font-size:1rem;">
+                <span title="Sort">☰</span>
+                <span style="color:#f5c518;" title="Bulk Add">≣+</span>
+                <span title="Add">＋</span>
+              </div>
+            </div>
+
+            <div class="cv-search-wrap">
+              <span class="cv-search-icon">🔍</span>
+              <input type="text" id="cvSearch" class="cv-search" value="${state.query}" placeholder="Filter title, genre, or service..." />
+            </div>
+
+            <div class="cv-chips">
+              ${[
+                { id: 'all', lbl: 'All' },
+                { id: 'movie', lbl: 'Movies' },
+                { id: 'tv', lbl: 'TV Shows' },
+              ]
+                .map((t) => `<button type="button" class="cv-chip${state.typeFilter === t.id ? ' ' + activeTypeCls : ''}" data-type="${t.id}">${t.lbl}</button>`)
+                .join('')}
+            </div>
+
+            <div class="cv-chips">
+              ${genres
+                .map((g) => `<button type="button" class="cv-chip${state.genreFilter === g ? ' active-gold' : ''}" data-genre="${g}">${g}</button>`)
+                .join('')}
+            </div>
+
+            ${
+              filtered.length
+                ? filtered
+                    .map(
+                      (m) => `
+                      <div class="cv-movie-card">
+                        ${
+                          m.poster
+                            ? `<img src="${m.poster}" alt="${m.title}" class="cv-poster" style="padding:0;object-fit:cover;" />`
+                            : `<div class="cv-poster" style="background:${m.bg};">${m.title}</div>`
+                        }
+                        <div class="cv-movie-info">
+                          <div class="cv-movie-title">${m.title}</div>
+                          <div class="cv-movie-meta">${m.meta}</div>
+                          <div class="cv-rating-pill">★ ${m.rating}</div>
+                          <div class="cv-genres">${m.genres.join(' · ')}</div>
+                          <div class="cv-services">
+                            ${m.services.map((s) => `<span class="cv-service-pill">${s}</span>`).join('')}
+                          </div>
+                        </div>
+                        <button type="button" class="cv-check-btn${m.watched ? ' watched' : ''}" data-toggle-watched="${m.id}" title="${m.watched ? 'Move to Watchlist' : 'Mark as Watched'}">✓</button>
+                      </div>
+                    `
+                    )
+                    .join('')
+                : `<div style="text-align:center;color:#64748b;font-size:0.82rem;padding:36px 12px;">No matching titles in this filter.</div>`
+            }
+          `;
+        }
+
+        function render() {
+          if (state.tab === 'watchlist') {
+            renderListTab(false);
+          } else if (state.tab === 'watched') {
+            renderListTab(true);
+          } else if (state.tab === 'discover') {
+            bodyEl.innerHTML = `
+              <h2 class="cv-title" style="margin-bottom:10px;">Discover &amp; Search</h2>
+              <div class="cv-seg">
+                <button type="button" class="cv-seg-btn${state.discoverMode === 'media' ? ' active' : ''}" data-dmode="media">🎬 Movies &amp; TV</button>
+                <button type="button" class="cv-seg-btn${state.discoverMode === 'actors' ? ' active' : ''}" data-dmode="actors">👤 Actors</button>
+              </div>
+              <div class="cv-search-wrap">
+                <span class="cv-search-icon" style="color:#f5c518;">🔍</span>
+                <input type="text" class="cv-search" placeholder="${state.discoverMode === 'media' ? 'Search movies & TV shows...' : 'Search actors & filmographies...'}" />
+              </div>
+              <div class="cv-tmdb-banner">✓ TMDB Connected (${state.region.slice(0, 2)}) &mdash; Movies, TV shows &amp; actors active</div>
+              <div style="font-size:0.8rem;font-weight:700;color:#94a3b8;margin-bottom:10px;">Trending This Week</div>
+              <div class="cv-trending-grid">
+                ${trending
+                  .map(
+                    (t) => `
+                    <div class="cv-trend-card">
+                      <div class="cv-trend-art" style="background:${t.poster ? `linear-gradient(to top, rgba(13,15,20,0.85), transparent 55%), url('${t.poster}') center/cover` : t.bg};">
+                        <span class="cv-trend-rate">★ ${t.rating}</span>
+                        <span>${t.poster ? '' : t.title}</span>
+                      </div>
+                      <div class="cv-trend-body">
+                        <div style="font-size:0.8rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</div>
+                        <div style="font-size:0.68rem;color:#94a3b8;margin-top:2px;">${t.sub}</div>
+                        <div class="cv-trend-actions">
+                          <button type="button" class="cv-mini-btn${t.state === 'watch' ? ' active-watch' : ''}" data-tact="${t.id}:watch">🔖 Watch</button>
+                          <button type="button" class="cv-mini-btn${t.state === 'seen' ? ' active-seen' : ''}" data-tact="${t.id}:seen">✓ Seen</button>
+                        </div>
+                      </div>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>
+            `;
+          } else if (state.tab === 'settings') {
+            const wantCount = items.filter((i) => !i.watched).length + state.baseWatchlistOffset;
+            const seenCount = items.filter((i) => i.watched).length + state.baseWatchedOffset;
+            bodyEl.innerHTML = `
+              <h2 class="cv-title" style="margin-bottom:12px;">Settings &amp; Stats</h2>
+              <div class="cv-panel">
+                <div style="font-weight:800;font-size:0.9rem;">Your Movie Stats</div>
+                <div class="cv-stats-grid">
+                  <div class="cv-stat-box">
+                    <div style="font-size:1.25rem;font-weight:800;color:#f5c518;">${wantCount}</div>
+                    <div style="font-size:0.7rem;color:#94a3b8;">Want to Watch</div>
+                  </div>
+                  <div class="cv-stat-box">
+                    <div style="font-size:1.25rem;font-weight:800;color:#22c55e;">${seenCount}</div>
+                    <div style="font-size:0.7rem;color:#94a3b8;">Watched</div>
+                  </div>
+                  <div class="cv-stat-box">
+                    <div style="font-size:1.15rem;font-weight:800;color:#38bdf8;">374h 32m</div>
+                    <div style="font-size:0.7rem;color:#94a3b8;">Total Watch Time</div>
+                  </div>
+                  <div class="cv-stat-box">
+                    <div style="font-size:1.15rem;font-weight:800;color:#fb7185;">—</div>
+                    <div style="font-size:0.7rem;color:#94a3b8;">Avg My Rating</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cv-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:0.88rem;">TMDB API Configuration</strong>
+                  <span style="font-size:0.72rem;font-weight:700;color:#f5c518;">↗ Get Free Key</span>
+                </div>
+                <p style="font-size:0.72rem;color:#94a3b8;line-height:1.5;margin:0 0 10px;">
+                  Paste your free TMDB API Key (v3) or Read Access Token (v4) to unlock ratings, cast/director, and live streaming availability via JustWatch.
+                </p>
+                <input type="password" class="cv-search" style="padding-left:12px;margin-bottom:10px;" value="demo-redacted-api-key" readonly />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="cv-mini-btn" style="padding:9px;">Test Key</button>
+                  <button type="button" class="cv-mini-btn active-watch" style="padding:9px;">Save</button>
+                </div>
+              </div>
+
+              <div class="cv-panel">
+                <div style="font-weight:800;font-size:0.88rem;margin-bottom:4px;">Streaming Region</div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:10px;">Used to look up which streaming services carry each movie in your country.</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  ${REGIONS.map(
+                    (r) => `<button type="button" class="cv-chip${state.region === r ? ' active-gold' : ''}" data-region="${r}">${r}</button>`
+                  ).join('')}
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        navBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+
+        bodyEl.addEventListener('input', (e) => {
+          if (e.target.id === 'cvSearch') {
+            state.query = e.target.value;
+            render();
+            const el = document.getElementById('cvSearch');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          }
+        });
+
+        bodyEl.addEventListener('click', (e) => {
+          const tBtn = e.target.closest('[data-type]');
+          if (tBtn) {
+            state.typeFilter = tBtn.dataset.type;
+            render();
+            return;
+          }
+          const gBtn = e.target.closest('[data-genre]');
+          if (gBtn) {
+            state.genreFilter = gBtn.dataset.genre;
+            render();
+            return;
+          }
+          const wBtn = e.target.closest('[data-toggle-watched]');
+          if (wBtn) {
+            const item = items.find((i) => i.id === wBtn.dataset.toggleWatched);
+            if (item) {
+              item.watched = !item.watched;
+              render();
+            }
+            return;
+          }
+          const dmBtn = e.target.closest('[data-dmode]');
+          if (dmBtn) {
+            state.discoverMode = dmBtn.dataset.dmode;
+            render();
+            return;
+          }
+          const taBtn = e.target.closest('[data-tact]');
+          if (taBtn) {
+            const [id, act] = taBtn.dataset.tact.split(':');
+            const card = trending.find((t) => t.id === id);
+            if (card) {
+              card.state = card.state === act ? 'none' : act;
+              render();
+            }
+            return;
+          }
+          const regBtn = e.target.closest('[data-region]');
+          if (regBtn) {
+            state.region = regBtn.dataset.region;
+            render();
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

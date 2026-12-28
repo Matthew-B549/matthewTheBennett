@@ -31,7 +31,11 @@
           <div class="form-card">
             <form id="feedbackForm">
               <input type="hidden" name="access_key" value="2d27857e-fad0-4203-a969-6e1127c94012" />
-              <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" />
+              <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div style="position: absolute; left: -9999px; opacity: 0; height: 0; overflow: hidden;" aria-hidden="true">
+                <label for="feedbackWebsite">Leave this field blank</label>
+                <input type="text" id="feedbackWebsite" name="hp_website" tabindex="-1" autocomplete="off" />
+              </div>
 
               <div class="form-grid">
                 <div class="form-group">
@@ -97,6 +101,13 @@
 
       form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        const botCheckbox = form.querySelector('input[name="botcheck"]');
+        const botText = document.getElementById("feedbackWebsite");
+        if ((botCheckbox && botCheckbox.checked) || (botText && botText.value.trim() !== "")) {
+          form.reset();
+          return;
+        }
 
         const name = document.getElementById("name").value.trim();
         submitBtn.disabled = true;
