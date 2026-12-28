@@ -2,4 +2,4 @@
 
 The html for my portfolio website.
 
-[matthewTheBennett.com](url)
+<a href="https://matthewthebennett.com">MatthewTheBennett.com</a>
