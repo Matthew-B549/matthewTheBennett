@@ -154,12 +154,12 @@
       }
 
       .cw-chip {
-        padding: 6px 12px;
+        padding: 6px 11px;
         border-radius: 9px;
         border: 1px solid #8c93a4;
         background: #ffffff;
         color: #1f2937;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
@@ -181,7 +181,6 @@
         margin-bottom: 12px;
       }
 
-      /* Concert Card */
       .cw-card {
         background: #ffffff;
         border-radius: 18px;
@@ -269,7 +268,6 @@
         cursor: pointer;
       }
 
-      /* Search Box */
       .cw-search-box {
         display: flex;
         align-items: center;
@@ -290,7 +288,6 @@
         color: #111827;
       }
 
-      /* My Data Sub-tabs */
       .cw-import-btn {
         width: 100%;
         padding: 10px 12px;
@@ -298,7 +295,7 @@
         border: none;
         background: #e8e3fa;
         color: #1f164d;
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
         cursor: pointer;
         margin-bottom: 10px;
@@ -306,20 +303,21 @@
 
       .cw-subtabs {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         border-bottom: 1px solid #e5e7eb;
         margin-bottom: 10px;
       }
 
       .cw-subtab {
-        padding: 8px 4px;
+        padding: 8px 2px;
         border: none;
         background: transparent;
         color: #5b6478;
-        font-size: 0.76rem;
+        font-size: 0.7rem;
         font-weight: 700;
         cursor: pointer;
         border-bottom: 2.5px solid transparent;
+        white-space: nowrap;
       }
 
       .cw-subtab.active {
@@ -348,6 +346,7 @@
         font-weight: 800;
         color: #ffffff;
         flex-shrink: 0;
+        object-fit: cover;
       }
 
       .cw-stat-2 {
@@ -376,6 +375,108 @@
         height: 100%;
         background: #5046e5;
         border-radius: 999px;
+      }
+
+      /* Timeline Monthly Chart */
+      .cw-month-bars {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        align-items: end;
+        margin: 12px 0;
+      }
+
+      .cw-month-col {
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 8px 4px 6px;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+      }
+
+      .cw-month-col.active {
+        border-color: #5046e5;
+        background: #f5f3ff;
+      }
+
+      .cw-seg-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border: 1px solid #8c93a4;
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 10px 0 12px;
+      }
+
+      .cw-seg-3 button {
+        padding: 7px 4px;
+        border: none;
+        background: #ffffff;
+        color: #374151;
+        font-size: 0.69rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .cw-seg-3 button.active {
+        background: #e8e3fa;
+        color: #2c1e6e;
+      }
+
+      /* Toggle Switch */
+      .cw-switch {
+        width: 40px;
+        height: 23px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        border: none;
+        position: relative;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .cw-switch.on {
+        background: #5046e5;
+      }
+
+      .cw-switch::after {
+        content: '';
+        position: absolute;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #ffffff;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.15s ease;
+      }
+
+      .cw-switch.on::after {
+        transform: translateX(17px);
+      }
+
+      .cw-toast {
+        position: absolute;
+        top: 54px;
+        left: 16px;
+        right: 16px;
+        background: #1f164d;
+        color: #ffffff;
+        font-size: 0.74rem;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 12px;
+        text-align: center;
+        z-index: 30;
+        display: none;
+      }
+
+      .cw-toast.show {
+        display: block;
       }
 
       /* Bottom Nav */
@@ -450,14 +551,14 @@
                 <h1 class="hero-title" style="margin: 0; font-size: clamp(1.85rem, 3.5vw, 2.5rem);">Concert Whiz</h1>
               </div>
               <p class="hero-lead" style="font-size: 1.02rem;">
-                Try a live phone-sized web preview of my concert recommendation &amp; music taste tracking Android app.
+                Try a live phone-sized web preview of my concert recommendation, listening timeline, and music taste tracking Android app.
               </p>
 
               <ul class="preview-highlights">
-                <li><span class="hl-dot"></span><span>Filter personalized shows in <strong>For You</strong> by Favorite Artist or Genre Match</span></li>
-                <li><span class="hl-dot"></span><span>Search concerts by artist, venue, or genre chip in <strong>Search</strong></span></li>
-                <li><span class="hl-dot"></span><span>Explore <strong>My Data</strong> across all 3 sub-tabs: <strong>Artists (156)</strong>, <strong>Songs (1566)</strong>, and <strong>Stats</strong></span></li>
-                <li><span class="hl-dot"></span><span>Switch your target city and drag the <strong>Travel Radius</strong> slider (10&ndash;200 mi) in <strong>Settings</strong></span></li>
+                <li><span class="hl-dot"></span><span>Browse personalized shows in <strong>For You</strong> and search by artist, venue, or genre</span></li>
+                <li><span class="hl-dot"></span><span>Explore <strong>My Data</strong> across all 4 sub-tabs: <strong>Artists (259)</strong>, <strong>Songs (3206)</strong>, <strong>Stats</strong> (with Top Artists by Frequency), and <strong>Timeline</strong></span></li>
+                <li><span class="hl-dot"></span><span>Tap any month bar or scrub the slider in <strong>Timeline</strong> to see monthly plays &amp; artist trends</span></li>
+                <li><span class="hl-dot"></span><span>Configure <strong>Target Location</strong>, <strong>Travel Radius</strong>, <strong>Tour Alerts</strong>, and <strong>Data Sources</strong> in Settings</span></li>
               </ul>
 
               <div class="btn-row">
@@ -481,12 +582,13 @@
               <div class="phone-bezel">
                 <div class="phone-screen">
                   <div class="android-status">
-                    <span>5:49</span>
+                    <span>11:05</span>
                     <span class="camera-punch" aria-hidden="true"></span>
-                    <span>5G &nbsp; 80%</span>
+                    <span>5G &nbsp; 60%</span>
                   </div>
 
                   <div class="cw-body" id="cwBody"></div>
+                  <div class="cw-toast" id="cwToast"></div>
 
                   <nav class="cw-navbar" aria-label="Concert Whiz tabs">
                     <button type="button" class="cw-nav-item active" data-tab="foryou">
@@ -511,7 +613,7 @@
                 </div>
               </div>
               <span style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted);">
-                Interactive HTML preview modeled after the Android Jetpack Compose app
+                Interactive HTML preview modeled after the latest Android app
               </span>
             </div>
           </div>
@@ -523,6 +625,19 @@
 
     <script>
       (function () {
+        const ART = {
+          pumpkins: 'images/music/pumpkins.jpg',
+          rhcp: 'images/music/rhcp.jpg',
+          metallica: 'images/music/metallica.jpg',
+          aic: 'images/music/aic.jpg',
+          tame: 'images/music/tame.jpg',
+          nirvana: 'images/music/nirvana.jpg',
+          radiohead: 'images/music/radiohead.jpg',
+          boc: 'images/music/boc.jpg',
+          fred: 'images/music/fred.jpg',
+          foo: 'images/music/foo.jpg',
+        };
+
         const SHOWS = [
           {
             artist: 'Tame Impala',
@@ -530,30 +645,30 @@
             reason: 'In your artists (Now Playing)',
             badge: 'Favorite Artist',
             type: 'fav',
-            date: 'Tue, Jan 5, 2027 · 20:00',
+            date: 'Wed, Jan 6, 2027 · 20:00',
             venue: 'Moody Center',
             dist: '3.2 mi',
             tags: ['Psychedelic Rock', 'Indie Rock'],
             price: 'From $68 · Avg $128',
-            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/64/48/5c/64485cc9-968c-68cc-764e-9a7c71733def/00602567155454.rgb.jpg/300x300bb.jpg',
+            art: ART.tame,
           },
           {
-            artist: 'Parcels',
-            tour: 'Parcels Live in Boston',
-            reason: 'Matches Indie Pop',
+            artist: 'Fred again..',
+            tour: "Fred again..: Places We've Never Been",
+            reason: 'Matches Electronic',
             badge: 'Genre Match',
             type: 'genre',
-            date: 'Sun, Jan 17, 2027 · 20:00',
-            venue: 'ACL Live at The Moody Theater',
-            dist: '2.4 mi',
-            tags: ['Nu-Disco', 'Funk', 'Indie Pop'],
-            price: 'From $45 · Avg $74',
-            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/36/11/93/361193a9-3693-4979-279c-936eb07fb342/5056556130994_cover.jpg/300x300bb.jpg',
+            date: 'Fri, Jan 29, 2027 · 19:00',
+            venue: 'Germania Insurance Amphitheater',
+            dist: '16.5 mi',
+            tags: ['Electronic', 'House'],
+            price: 'From $79 · Avg $152',
+            art: ART.fred,
           },
           {
             artist: 'Foo Fighters',
             tour: 'Everything or Nothing Tour',
-            reason: 'Matches Rock (73 plays)',
+            reason: 'Matches Rock',
             badge: 'Genre Match',
             type: 'genre',
             date: 'Fri, Feb 12, 2027 · 19:30',
@@ -561,27 +676,84 @@
             dist: '4.1 mi',
             tags: ['Rock', 'Alternative'],
             price: 'From $89 · Avg $164',
-            art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ed/bd/f6/edbdf65c-e3db-17a8-b909-4f4cd708b653/886448658054.jpg/300x300bb.jpg',
+            art: ART.foo,
           },
         ];
 
         const ARTISTS = [
-          { name: 'Red Hot Chili Peppers', plays: 131, genre: 'Rock', bg: '#b91c1c', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fc/3b/76/fc3b7615-33f6-1bcd-4823-9745ce20a7bf/artwork.jpg/300x300bb.jpg' },
-          { name: 'Nirvana', plays: 109, genre: 'Rock', bg: '#0284c7', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/19/7a/58/197a5870-618b-446f-a193-ca4a84502adc/190295781163.jpg/300x300bb.jpg' },
-          { name: 'Foo Fighters', plays: 73, genre: 'Rock', bg: '#1e3a5f', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ed/bd/f6/edbdf65c-e3db-17a8-b909-4f4cd708b653/886448658054.jpg/300x300bb.jpg' },
-          { name: 'Soundgarden', plays: 63, genre: 'Hard Rock', bg: '#18181b', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ae/b6/d6/aeb6d672-2004-41eb-ccba-e2964643a2bc/06UMGIM18607.rgb.jpg/300x300bb.jpg' },
-          { name: 'John Fogerty', plays: 55, genre: 'Rock', bg: '#78350f', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/36/51/62/36516278-bdca-b907-1d4e-7558b4bdf9d8/25CRGIM51047.rgb.jpg/300x300bb.jpg' },
-          { name: 'Blue Oyster Cult', plays: 53, genre: 'Hard Rock', bg: '#312e81', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/53/68/f3/5368f34c-7e41-3e4c-d2c5-0f0447c23f07/dj.diysopyd.jpg/300x300bb.jpg' },
-          { name: 'Linkin Park', plays: 53, genre: 'Rock', bg: '#475569', pinned: false, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/53/a7/7f/53a77fab-c54c-a57b-8130-248fc12d0c80/093624948995.jpg/300x300bb.jpg' },
+          { name: 'Smashing Pumpkins', src: 'YT Music', plays: 730, genre: 'Alternative', art: ART.pumpkins, pinned: false },
+          { name: 'Red Hot Chili Peppers', src: 'YT Music', plays: 207, genre: 'Rock', art: ART.rhcp, pinned: false },
+          { name: 'Metallica', src: 'YT Music', plays: 175, genre: 'Metal', art: ART.metallica, pinned: false },
+          { name: 'Alice in Chains', src: 'YT Music', plays: 150, genre: 'Hard Rock', art: ART.aic, pinned: false },
+          { name: 'Tame Impala', src: 'Now Playing', plays: 136, genre: 'Alternative', art: ART.tame, pinned: false },
+          { name: 'Nirvana', src: 'YT Music', plays: 111, genre: 'Rock', art: ART.nirvana, pinned: false },
+          { name: 'Radiohead', src: 'YT Music', plays: 100, genre: 'Alternative', art: ART.radiohead, pinned: false },
+          { name: 'Blue Öyster Cult', src: 'YT Music', plays: 86, genre: 'Hard Rock', art: ART.boc, pinned: false },
         ];
 
         const SONGS = [
-          { title: 'Rotten Apple', sub: 'Alice In Chains · Jar Of Flies', plays: '6x', bg: '#dc2626', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/bd/d6/37/bdd6373e-dc26-e86e-1d31-9bb1f7656968/5099747485527.jpg/300x300bb.jpg' },
-          { title: 'Paint It Black', sub: 'The Rolling Stones · Aftermath', plays: '5x', bg: '#1e40af', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/29/b7/81/29b781e5-3773-c87e-c6a8-82581e53d270/13ABKIM00053.rgb.jpg/300x300bb.jpg' },
-          { title: 'Nutshell', sub: 'Alice In Chains · Jar Of Flies', plays: '4x', bg: '#e8e3fa', dark: true, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/bd/d6/37/bdd6373e-dc26-e86e-1d31-9bb1f7656968/5099747485527.jpg/300x300bb.jpg' },
-          { title: 'Astronomy', sub: 'Blue Oyster Cult · Secret Treaties', plays: '4x', bg: '#334155', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2c/1f/07/2c1f0792-ae45-c6d9-0963-76f7d47dd804/dj.swpfhwke.jpg/300x300bb.jpg' },
-          { title: 'Have You Ever Seen The Rain', sub: 'Creedence Clearwater Revival', plays: '4x', bg: '#7c2d12', art: 'https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/6d/79/6c/6d796cfd-722a-d61d-4f67-1cc28162a0fc/00888072319141.rgb.jpg/300x300bb.jpg' },
-          { title: 'Hotel California', sub: 'Eagles · Hotel California', plays: '4x', bg: '#e8e3fa', dark: true, art: 'https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/88/16/2c/88162c3d-46db-8321-61f3-3a47404cfe76/075596050920.jpg/300x300bb.jpg' },
+          { title: '1979 (Remastered 2012)', artist: 'Smashing Pumpkins', plays: '19x', art: ART.pumpkins },
+          { title: 'Bullet With Butterfly Wings (Re...', artist: 'Smashing Pumpkins', plays: '19x', art: ART.pumpkins },
+          { title: 'Bodies (Remastered 2012)', artist: 'Smashing Pumpkins', plays: '18x', art: ART.pumpkins },
+          { title: 'Tales Of A Scorched Earth (Re...', artist: 'Smashing Pumpkins', plays: '17x', art: ART.pumpkins },
+          { title: 'Thirty-Three (Remastered 2012)', artist: 'Smashing Pumpkins', plays: '17x', art: ART.pumpkins },
+          { title: 'Tonight, Tonight (Remastered 2...', artist: 'Smashing Pumpkins', plays: '17x', art: ART.pumpkins },
+          { title: 'Zero (Remastered 2012)', artist: 'Smashing Pumpkins', plays: '16x', art: ART.pumpkins },
+        ];
+
+        const MONTHS = [
+          {
+            short: "Sep '26",
+            full: 'September 2026',
+            plays: 96,
+            artistsCount: 38,
+            newCount: 38,
+            topArtists: [
+              { name: 'Red Hot Chili Peppers', delta: '+24', count: '24x', up: true, art: ART.rhcp },
+              { name: 'Nirvana', delta: '+18', count: '18x', up: true, art: ART.nirvana },
+            ],
+            topSongs: [{ title: 'Paint It Black', sub: 'The Rolling Stones', count: '5x', art: ART.rhcp }],
+          },
+          {
+            short: "Oct '26",
+            full: 'October 2026',
+            plays: 836,
+            artistsCount: 112,
+            newCount: 74,
+            topArtists: [
+              { name: 'Smashing Pumpkins', delta: '+190', count: '190x', up: true, art: ART.pumpkins },
+              { name: 'Metallica', delta: '+88', count: '88x', up: true, art: ART.metallica },
+            ],
+            topSongs: [{ title: '1979 (Remastered 2012)', sub: 'Smashing Pumpkins', count: '14x', art: ART.pumpkins }],
+          },
+          {
+            short: "Nov '26",
+            full: 'November 2026',
+            plays: 1501,
+            artistsCount: 194,
+            newCount: 118,
+            topArtists: [
+              { name: 'Smashing Pumpkins', delta: '+68', count: '258x', up: true, art: ART.pumpkins },
+              { name: 'Alice in Chains', delta: '+45', count: '92x', up: true, art: ART.aic },
+            ],
+            topSongs: [{ title: 'Bullet With Butterfly Wings', sub: 'Smashing Pumpkins', count: '19x', art: ART.pumpkins }],
+          },
+          {
+            short: "Dec '26",
+            full: 'December 2026',
+            plays: 850,
+            artistsCount: 257,
+            newCount: 162,
+            topArtists: [
+              { name: 'Smashing Pumpkins', delta: '▼ -128', count: '130x', up: false, art: ART.pumpkins },
+              { name: 'Tame Impala', delta: '▲ +44', count: '78x', up: true, art: ART.tame },
+              { name: 'Radiohead', delta: '▲ +31', count: '54x', up: true, art: ART.radiohead },
+            ],
+            topSongs: [
+              { title: '1979 (Remastered 2012)', sub: 'Smashing Pumpkins', count: '12x', art: ART.pumpkins },
+              { title: 'Bodies (Remastered 2012)', sub: 'Smashing Pumpkins', count: '11x', art: ART.pumpkins },
+            ],
+          },
         ];
 
         const state = {
@@ -591,12 +763,26 @@
           searchGenre: '',
           dataSub: 'artists',
           dataQuery: '',
+          timelineMonthIdx: 3,
+          timelineView: 'artists',
           city: 'Boston, Massachusetts',
           radius: 50,
+          notifyTours: true,
+          pinnedOnly: false,
+          forceDemo: false,
         };
 
         const bodyEl = document.getElementById('cwBody');
+        const toastEl = document.getElementById('cwToast');
         const navBtns = document.querySelectorAll('.cw-nav-item');
+        let toastTimer = null;
+
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+        }
 
         function setTab(tab) {
           state.tab = tab;
@@ -609,11 +795,7 @@
             <div class="cw-card">
               <div class="cw-card-top">
                 <div style="display:flex;gap:10px;min-width:0;">
-                  ${
-                    s.art
-                      ? `<img src="${s.art}" alt="${s.artist}" class="cw-note-icon" style="object-fit:cover;" />`
-                      : `<div class="cw-note-icon">♪</div>`
-                  }
+                  <img src="${s.art}" alt="${s.artist}" class="cw-note-icon" style="object-fit:cover;" />
                   <div style="min-width:0;">
                     <div style="font-size:0.95rem;font-weight:800;">${s.artist}</div>
                     <div style="font-size:0.74rem;color:#5b6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.tour}</div>
@@ -651,7 +833,7 @@
 
               <div class="cw-pill-row">
                 <span class="cw-chip">📍 ${state.city} &middot; ${state.radius} mi</span>
-                <span class="cw-chip">156 artists tracked</span>
+                <span class="cw-chip">259 artists tracked</span>
               </div>
 
               <div class="cw-pill-row">
@@ -695,7 +877,7 @@
                 q
                   ? matches.length
                     ? matches.map(renderShowCard).join('')
-                    : `<div style="text-align:center;color:#6b7280;font-size:0.82rem;padding:48px 12px;">No demo concerts matched "${state.searchQuery || state.searchGenre}". Try Rock or Indie!</div>`
+                    : `<div style="text-align:center;color:#6b7280;font-size:0.82rem;padding:48px 12px;">No demo concerts matched "${state.searchQuery || state.searchGenre}". Try Rock, Indie, or Electronic!</div>`
                   : `<div style="text-align:center;padding:96px 20px 20px;">
                       <div style="font-size:2rem;color:#7c6fff;margin-bottom:8px;">🔍</div>
                       <div style="font-weight:800;font-size:0.98rem;margin-bottom:4px;">Find upcoming shows</div>
@@ -719,14 +901,10 @@
                   .map(
                     (a) => `
                     <div class="cw-row-card">
-                      ${
-                        a.art
-                          ? `<img src="${a.art}" alt="${a.name}" class="cw-art" style="object-fit:cover;" />`
-                          : `<div class="cw-art" style="background:${a.bg};">${a.name.slice(0, 2).toUpperCase()}</div>`
-                      }
+                      <img src="${a.art}" alt="${a.name}" class="cw-art" />
                       <div style="flex:1;min-width:0;">
                         <div style="font-size:0.86rem;font-weight:700;">${a.name}</div>
-                        <div style="font-size:0.72rem;color:#5b6478;">YT Music &middot; ${a.plays} plays</div>
+                        <div style="font-size:0.72rem;color:#5b6478;">${a.src} &middot; ${a.plays} plays</div>
                         <div style="font-size:0.7rem;font-weight:700;color:#5046e5;">${a.genre}</div>
                       </div>
                       <button type="button" data-pin-artist="${a.name}" style="border:none;background:transparent;cursor:pointer;font-size:0.95rem;opacity:${a.pinned ? 1 : 0.45};" title="Pin favorite">📌</button>
@@ -737,7 +915,7 @@
               `;
             } else if (state.dataSub === 'songs') {
               const q = state.dataQuery.trim().toLowerCase();
-              const list = SONGS.filter((s) => !q || s.title.toLowerCase().includes(q) || s.sub.toLowerCase().includes(q));
+              const list = SONGS.filter((s) => !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q));
               subContent = `
                 <div class="cw-search-box">
                   <span>🔍</span>
@@ -747,14 +925,10 @@
                   .map(
                     (s) => `
                     <div class="cw-row-card">
-                      ${
-                        s.art
-                          ? `<img src="${s.art}" alt="${s.title}" class="cw-art" style="object-fit:cover;" />`
-                          : `<div class="cw-art" style="background:${s.bg};color:${s.dark ? '#2c1e6e' : '#fff'};">♪</div>`
-                      }
+                      <img src="${s.art}" alt="${s.title}" class="cw-art" />
                       <div style="flex:1;min-width:0;">
-                        <div style="font-size:0.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.title}</div>
-                        <div style="font-size:0.7rem;color:#5b6478;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.sub}</div>
+                        <div style="font-size:0.83rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.title}</div>
+                        <div style="font-size:0.7rem;color:#5b6478;">${s.artist}</div>
                         <div style="font-size:0.68rem;font-weight:700;color:#5046e5;">YT Music &middot; ${s.plays}</div>
                       </div>
                       <span style="color:#5046e5;font-size:1rem;">▶</span>
@@ -763,20 +937,21 @@
                   )
                   .join('')}
               `;
-            } else {
+            } else if (state.dataSub === 'stats') {
               const genres = [
-                { name: 'Rock', pct: 42, count: 40 },
-                { name: 'Alternative', pct: 29, count: 54 },
-                { name: 'Hard Rock', pct: 14, count: 10 },
-                { name: 'Metal', pct: 5, count: 4 },
-                { name: 'Pop', pct: 5, count: 20 },
-                { name: 'Country', pct: 1, count: 3 },
+                { name: 'Alternative', pct: 42, count: 82 },
+                { name: 'Rock', pct: 28, count: 61 },
+                { name: 'Hard Rock', pct: 13, count: 21 },
+                { name: 'Metal', pct: 8, count: 14 },
+                { name: 'Pop', pct: 3, count: 24 },
+                { name: 'Country', pct: 1, count: 4 },
               ];
+              const genrePills = ['Alternative (82)', 'Rock (61)', 'Hard Rock (21)', 'Metal (14)', 'Pop (24)', 'Country (4)', 'Reggae (6)', 'R&B/Soul (9)', 'Electronic (3)'];
               subContent = `
                 <div class="cw-stat-2">
-                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">156</div><div style="font-size:0.72rem;color:#5b6478;">Artists</div></div>
-                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">1566</div><div style="font-size:0.72rem;color:#5b6478;">Songs</div></div>
-                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">1635</div><div style="font-size:0.72rem;color:#5b6478;">Total Plays</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">259</div><div style="font-size:0.72rem;color:#5b6478;">Artists</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">3206</div><div style="font-size:0.72rem;color:#5b6478;">Songs</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">3431</div><div style="font-size:0.72rem;color:#5b6478;">Total Plays</div></div>
                   <div class="cw-stat-card"><div style="font-size:1.2rem;font-weight:800;color:#5046e5;">${pinnedCount}</div><div style="font-size:0.72rem;color:#5b6478;">Pinned Favorites</div></div>
                 </div>
                 <div class="cw-card">
@@ -792,7 +967,98 @@
                     `
                     )
                     .join('')}
+                  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;">
+                    ${genrePills.map((p) => `<span class="cw-chip" style="padding:4px 8px;font-size:0.68rem;">${p}</span>`).join('')}
+                  </div>
                 </div>
+                <div class="cw-card">
+                  <div style="font-size:0.95rem;font-weight:800;margin-bottom:10px;">Top Artists by Frequency</div>
+                  ${ARTISTS.map(
+                    (a) => `
+                    <div style="display:flex;justify-content:space-between;font-size:0.74rem;">
+                      <strong>${a.name}</strong>
+                      <span style="color:#5046e5;font-weight:700;">${a.plays}</span>
+                    </div>
+                    <div class="cw-genre-bar-bg"><div class="cw-genre-bar-fill" style="width:${Math.max(8, Math.round((a.plays / 730) * 100))}%"></div></div>
+                  `
+                  ).join('')}
+                </div>
+              `;
+            } else {
+              // Timeline tab
+              const m = MONTHS[state.timelineMonthIdx];
+              subContent = `
+                <div class="cw-stat-2">
+                  <div class="cw-stat-card"><div style="font-size:1.15rem;font-weight:800;color:#5046e5;">3283</div><div style="font-size:0.7rem;color:#5b6478;">Plays across 4 mo</div></div>
+                  <div class="cw-stat-card"><div style="font-size:1.15rem;font-weight:800;color:#5046e5;">Nov '26</div><div style="font-size:0.7rem;color:#5b6478;">Peak (1501 plays)</div></div>
+                </div>
+
+                <div style="font-size:0.74rem;font-weight:700;color:#5b6478;margin-bottom:6px;">Track an Artist Over Time</div>
+                <div class="cw-pill-row">
+                  <span class="cw-chip">Smashing Pumpkins (730)</span>
+                  <span class="cw-chip">Red Hot Chili Peppers (207)</span>
+                </div>
+
+                <div class="cw-card">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div>
+                      <div style="font-weight:800;font-size:0.88rem;">Monthly Listening Activity</div>
+                      <div style="font-size:0.68rem;color:#5b6478;">Tap any bar or scrub the slider to explore</div>
+                    </div>
+                    <span style="font-size:0.7rem;font-weight:700;color:#5046e5;">842 artists</span>
+                  </div>
+
+                  <div class="cw-month-bars">
+                    ${MONTHS.map((mo, idx) => {
+                      const h = Math.max(8, Math.round((mo.plays / 1501) * 76));
+                      const active = idx === state.timelineMonthIdx;
+                      return `<button type="button" class="cw-month-col${active ? ' active' : ''}" data-tmonth="${idx}">
+                        <span style="font-size:0.7rem;font-weight:${active ? 800 : 600};">${mo.plays}</span>
+                        <div style="width:24px;height:${h}px;border-radius:7px;background:${active ? '#5046e5' : '#c4b8f5'};"></div>
+                        <span style="font-size:0.66rem;color:${active ? '#5046e5' : '#5b6478'};font-weight:${active ? 700 : 500};">${mo.short}</span>
+                      </button>`;
+                    }).join('')}
+                  </div>
+
+                  <input type="range" id="cwTimelineSlider" min="0" max="3" step="1" value="${state.timelineMonthIdx}" style="width:100%;accent-color:#5046e5;" />
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+                  <strong style="font-size:0.98rem;">${m.full}</strong>
+                  <span style="font-size:0.72rem;font-weight:700;color:#5046e5;">${m.plays} plays &middot; ${m.artistsCount} artists</span>
+                </div>
+
+                <div class="cw-seg-3">
+                  <button type="button" class="${state.timelineView === 'artists' ? 'active' : ''}" data-tview="artists">${state.timelineView === 'artists' ? '✓ ' : ''}Top Artists</button>
+                  <button type="button" class="${state.timelineView === 'songs' ? 'active' : ''}" data-tview="songs">${state.timelineView === 'songs' ? '✓ ' : ''}Top Songs</button>
+                  <button type="button" class="${state.timelineView === 'new' ? 'active' : ''}" data-tview="new">New (${m.newCount})</button>
+                </div>
+
+                ${
+                  state.timelineView === 'songs'
+                    ? m.topSongs
+                        .map(
+                          (s) => `<div class="cw-row-card">
+                            <img src="${s.art}" alt="${s.title}" class="cw-art" />
+                            <div style="flex:1;min-width:0;">
+                              <div style="font-size:0.82rem;font-weight:700;">${s.title}</div>
+                              <div style="font-size:0.7rem;color:#5b6478;">${s.sub}</div>
+                            </div>
+                            <strong style="font-size:0.78rem;color:#5046e5;">${s.count}</strong>
+                          </div>`
+                        )
+                        .join('')
+                    : m.topArtists
+                        .map(
+                          (a) => `<div class="cw-row-card">
+                            <img src="${a.art}" alt="${a.name}" class="cw-art" />
+                            <div style="flex:1;min-width:0;font-size:0.84rem;font-weight:700;">${a.name}</div>
+                            <span style="font-size:0.68rem;font-weight:700;padding:2px 6px;border-radius:6px;background:${a.up ? '#e1fbf2' : '#f1f3f9'};color:${a.up ? '#0d9488' : '#5b6478'};">${a.delta}</span>
+                            <strong style="font-size:0.78rem;color:#5046e5;">${a.count}</strong>
+                          </div>`
+                        )
+                        .join('')
+                }
               `;
             }
 
@@ -800,15 +1066,16 @@
               <div class="cw-header">
                 <div>
                   <h2 class="cw-title">My Data</h2>
-                  <div class="cw-sub">156 artists &middot; 1566 songs</div>
+                  <div class="cw-sub">259 artists &middot; 3206 songs</div>
                 </div>
                 <span style="font-size:1rem;color:#4b5563;">↻</span>
               </div>
-              <button type="button" class="cw-import-btn">📄 Import YT Music Takeout (CSV / JSON)</button>
+              <button type="button" class="cw-import-btn" id="cwImportBtn">📄 Import YT Music Takeout (HTML / CSV / JSON)</button>
               <div class="cw-subtabs">
-                <button type="button" class="cw-subtab${state.dataSub === 'artists' ? ' active' : ''}" data-dsub="artists">Artists (156)</button>
-                <button type="button" class="cw-subtab${state.dataSub === 'songs' ? ' active' : ''}" data-dsub="songs">Songs (1566)</button>
+                <button type="button" class="cw-subtab${state.dataSub === 'artists' ? ' active' : ''}" data-dsub="artists">Artists (259)</button>
+                <button type="button" class="cw-subtab${state.dataSub === 'songs' ? ' active' : ''}" data-dsub="songs">Songs (3206)</button>
                 <button type="button" class="cw-subtab${state.dataSub === 'stats' ? ' active' : ''}" data-dsub="stats">Stats</button>
+                <button type="button" class="cw-subtab${state.dataSub === 'timeline' ? ' active' : ''}" data-dsub="timeline">Timeline</button>
               </div>
               ${subContent}
             `;
@@ -842,14 +1109,53 @@
               </div>
 
               <div class="cw-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <strong style="font-size:0.92rem;">Favorite Artist Tour Alerts</strong>
+                  <span style="font-size:0.7rem;font-weight:700;color:#5046e5;">API Pending</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                  <div>
+                    <div style="font-size:0.78rem;font-weight:700;">Notify for Upcoming Tours</div>
+                    <div style="font-size:0.68rem;color:#5b6478;">Checks for shows from your favorited artists within your radius.</div>
+                  </div>
+                  <button type="button" class="cw-switch${state.notifyTours ? ' on' : ''}" id="cwToggleTours" aria-label="Toggle tour alerts"></button>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:0.78rem;font-weight:700;">Pinned Favorites Only</div>
+                    <div style="font-size:0.68rem;color:#5b6478;">Only alert for pinned artists instead of all followed artists.</div>
+                  </div>
+                  <button type="button" class="cw-switch${state.pinnedOnly ? ' on' : ''}" id="cwTogglePinned" aria-label="Toggle pinned only"></button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="cw-import-btn" id="cwCheckNow" style="margin:0;">🔔 Check Now</button>
+                  <button type="button" class="cw-chip" id="cwTestAlert" style="border-radius:999px;color:#5046e5;">Test Alert</button>
+                </div>
+              </div>
+
+              <div class="cw-card">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                   <strong style="font-size:0.9rem;">Auto-Track Now Playing</strong>
                   <span style="font-size:0.74rem;font-weight:700;color:#0d9488;">Active</span>
                 </div>
-                <p style="font-size:0.73rem;color:#5b6478;line-height:1.45;margin:0 0 10px;">
+                <p style="font-size:0.72rem;color:#5b6478;line-height:1.45;margin:0 0 10px;">
                   Detects artists from YouTube Music, Spotify, and Apple Music notifications and only increments artist frequency &mdash; no song logs or play timestamps are stored.
                 </p>
                 <button type="button" class="cw-import-btn" style="margin-bottom:0;">🎧 Manage Notification Access</button>
+              </div>
+
+              <div class="cw-card">
+                <strong style="font-size:0.92rem;display:block;margin-bottom:10px;">Data Sources &amp; API Keys</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                  <div>
+                    <div style="font-size:0.78rem;font-weight:700;">Force Demo / Mock Data</div>
+                    <div style="font-size:0.68rem;color:#5b6478;">Automatically enabled when no concert API keys are set.</div>
+                  </div>
+                  <button type="button" class="cw-switch${state.forceDemo ? ' on' : ''}" id="cwToggleDemo" aria-label="Toggle demo data"></button>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.76rem;padding:5px 0;"><span>SeatGeek API</span><span style="color:#5b6478;">○ Not set</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.76rem;padding:5px 0;"><span>Setlist.fm API</span><span style="color:#0d9488;font-weight:700;">✓ Configured</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:0.76rem;padding:5px 0;"><span>Songkick API (stub)</span><span style="color:#5b6478;">○ Not set</span></div>
               </div>
             `;
           }
@@ -879,6 +1185,9 @@
             state.radius = parseInt(e.target.value, 10);
             const lbl = document.getElementById('cwRadiusLabel');
             if (lbl) lbl.textContent = `${state.radius} miles`;
+          } else if (e.target.id === 'cwTimelineSlider') {
+            state.timelineMonthIdx = parseInt(e.target.value, 10);
+            render();
           }
         });
 
@@ -903,6 +1212,18 @@
             render();
             return;
           }
+          const tm = e.target.closest('[data-tmonth]');
+          if (tm) {
+            state.timelineMonthIdx = parseInt(tm.dataset.tmonth, 10);
+            render();
+            return;
+          }
+          const tv = e.target.closest('[data-tview]');
+          if (tv) {
+            state.timelineView = tv.dataset.tview;
+            render();
+            return;
+          }
           const pin = e.target.closest('[data-pin-artist]');
           if (pin) {
             const a = ARTISTS.find((x) => x.name === pin.dataset.pinArtist);
@@ -921,6 +1242,33 @@
           if (e.target.id === 'cwGpsBtn') {
             state.city = 'Boston, Massachusetts';
             render();
+            return;
+          }
+          if (e.target.id === 'cwImportBtn') {
+            showToast('Imported 96 new artists & 1618 new songs from YT Music!');
+            return;
+          }
+          if (e.target.id === 'cwToggleTours') {
+            state.notifyTours = !state.notifyTours;
+            render();
+            return;
+          }
+          if (e.target.id === 'cwTogglePinned') {
+            state.pinnedOnly = !state.pinnedOnly;
+            render();
+            return;
+          }
+          if (e.target.id === 'cwToggleDemo') {
+            state.forceDemo = !state.forceDemo;
+            render();
+            return;
+          }
+          if (e.target.id === 'cwCheckNow') {
+            showToast('Checked upcoming tours within ' + state.radius + ' mi of ' + state.city);
+            return;
+          }
+          if (e.target.id === 'cwTestAlert') {
+            showToast('🎵 Tour Alert: Tame Impala is playing near ' + state.city + '!');
           }
         });
 
